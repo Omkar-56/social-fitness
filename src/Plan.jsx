@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, SlidersHorizontal, Check, ChevronRight, Clock3, Sparkles, UserRound, ArrowUpRight, History, CircleCheck } from 'lucide-react'
-import { weekDates, moves, format, why, equipment, localDate, weekTotal, minutesOn } from '../shared/week'
+import { CalendarDays, SlidersHorizontal, Check, ChevronRight, Clock3, Sparkles, UserRound, ArrowUpRight, CircleCheck } from 'lucide-react'
+import { weekDates, moves, format, why, equipment, weekTotal, minutesOn } from '../shared/week'
 import { Sheet, Questions, Button, Back } from './components'
 import { Workout, Result, LogList } from './Workout'
-import { makeWorkout, matches, stats } from '../shared/training'
-import { useWorkoutLog } from './useWorkoutLog'
+import { startRun } from '../shared/training'
+import { scheduleFor, runKey } from '../shared/schedule'
+import { useWorkoutLog, readStored } from './useWorkoutLog'
+import { Home, Navigation, useToday } from './Home'
 
 export function Editor({value,start,onBuild,onClose,error,busy}){
   const [p,set]=useState(value)
@@ -50,79 +52,66 @@ function Detail({session,minutes,onClose}) {
 export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRevert,onAccount,busy,error,persistent}){
   const [detail,setDetail]=useState(null)
   const [page,setPage]=useState(null)
+  const [tab,setTab]=useState('home')
   const log=useWorkoutLog(account)
-  const {preferences:p,start,sessions}=plan
+  const today=useToday()
+  const schedule=scheduleFor(plan,log.results,today,w=>readStored(runKey(w,log.owner)))
+  const {preferences:p,start,sessions}=accepted?schedule.week:plan
+  const total=accepted?slots.reduce((sum,s)=>sum+s.workout.minutes,0):weekTotal(p)
   const days=weekDates(start)
   const date=d=>d.toLocaleDateString('en-GB',{month:'short',day:'numeric'})
   const n=sessions.length
-  const today=localDate()
-  const open=session=>setPage({session})
+  const {slots,completed}=schedule
+  const open=({workout,draft},auto=false)=>setPage({workout,run:auto?(draft||startRun(workout)):null})
+  const viewResult=({workout,record})=>setPage({workout,id:record.id})
   const close=()=>setPage(null)
-  const history=()=>setPage({history:true})
-  const savedResults=new Map()
-  if(accepted)for(const session of sessions){
-    const workout=makeWorkout(plan,session)
-    const records=log.results.filter(r=>matches(r,workout))
-    if(records.length)savedResults.set(session,records.find(r=>stats(r).full)||records[0])
-  }
-  const completed=[...savedResults.values()].filter(r=>stats(r).full).length
-  const next=sessions.find(s=>{
-    const day=localDate(days[s.day])
-    return day===today || (day>today && !(savedResults.has(s) && stats(savedResults.get(s)).full))
-  })
-  const isToday=next && localDate(days[next.day])===today
-  const doneToday=isToday && savedResults.has(next) && stats(savedResults.get(next)).full
+  const go=tab=>{close();setTab(tab)}
   const result=page?.id && log.results.find(r=>r.id===page.id)
   useEffect(()=>{
     window.scrollTo(0,0)
-    if(page)document.querySelector('.frame')?.focus({preventScroll:true})
-  },[page])
-  if(result)return <Result record={result} log={log} close={close} back={page.history?history:null}
-    again={page.session?()=>open(page.session):null}/>
-  if(page?.history)return <LogList log={log} back={close} open={id=>setPage({history:true,id})}/>
-  if(page?.session)return <Workout workout={makeWorkout(plan,page.session)} log={log} back={close}
-    showResult={id=>setPage({session:page.session,id})}/>
+    document.querySelector('.frame')?.focus({preventScroll:true})
+  },[page,tab])
+  if(result)return <Result record={result} log={log} close={()=>go('week')} back={tab==='history'?close:null}
+    again={page.workout?()=>open(page):null}/>
+  if(page?.workout)return <Workout workout={page.workout} initialRun={page.run} log={log} back={close}
+    showResult={id=>setPage({workout:page.workout,id})}/>
+  if(accepted && tab==='history')return <LogList log={log} back={()=>go('week')} open={id=>setPage({id})}>
+    <Navigation tab={tab} go={go}/>
+  </LogList>
+  if(accepted && tab==='home')return <Home today={today} schedule={schedule} open={open}
+    viewResult={viewResult} go={go} account={account} onAccount={onAccount} log={log} error={error}/>
   return <main className="view padded plan">
     <header className="flex items-center justify-between">
       {accepted ? <button onClick={onAccount} className="flex gap-2 items-center text-sm font-bold min-h-11"><UserRound size={17}/>{account?'Account':'Guest'}</button> : <Back onClick={onBack}/>}
-      {accepted && <button className="log-link" onClick={history}><History size={17}/>History{!!log.guests.length && <i/>}</button>}
       <button className="text-button text-lime" onClick={onAdjust}><SlidersHorizontal size={17}/>Adjust plan</button>
     </header>
     <div className="plan-title">
       <h1 className="display">{revised?'Revised week':accepted?'My week':'Your first week'}<span className="text-lime">.</span></h1>
-      <p className="flex gap-2 items-center"><CalendarDays size={16}/>{date(days[0])} – {date(days[6])} · {n} {n===1?'session':'sessions'} · {weekTotal(p)} min</p>
-      {accepted && !!savedResults.size && <div className="week-progress">
+      <p className="flex gap-2 items-center"><CalendarDays size={16}/>{date(days[0])} – {date(days[6])} · {n} {n===1?'session':'sessions'} · {total} min</p>
+      {accepted && slots.some(s=>s.record) && <div className="week-progress">
         <progress aria-label="Completed workouts" value={completed} max={n}/>{completed} of {n} complete
       </div>}
       {accepted && log.loadFailed && <button className="minor" onClick={log.retry}>Couldn’t load results · Retry</button>}
-      {accepted && !!log.guests.length && <button className="minor text-lime" onClick={history}>Review guest workouts<ChevronRight size={16}/></button>}
+      {accepted && !!log.guests.length && <button className="minor text-lime" onClick={()=>go('history')}>Review guest workouts<ChevronRight size={16}/></button>}
       {accepted && Object.values(log.status).includes('pending') && <button className="minor text-lime" onClick={log.retry}>Workout sync pending · Retry</button>}
     </div>
     {!accepted && <section className="why">
       <h2 className="flex items-center gap-2">{plan.engine==='minilm' && <Sparkles size={17}/>}Why this fits</h2>
-      <p>{why(plan)}</p>
+      <p>{why(plan)} Your schedule repeats weekly. Adjust it anytime.</p>
       {plan.engine!=='minilm' && <p className="mt-1">AI is offline. We used a starter routine for your choices.</p>}
     </section>}
-    {accepted && next && <div className="next-up">
-      <small>{doneToday?'Today · Completed':isToday?'Today · '+minutesOn(p,next.day)+' min':'Next · '+days[next.day].toLocaleDateString('en-GB',{weekday:'long'})+' · '+minutesOn(p,next.day)+' min'}</small>
-      <h2>{next.title}</h2>
-      <Button icon={ChevronRight} onClick={()=>doneToday?setPage({session:next,id:savedResults.get(next).id}):open(next)}>
-        {doneToday?'View today’s result':isToday?'View today’s workout':'Preview next workout'}
-      </Button>
-    </div>}
-    {accepted && !next && <div className="my-5"><Button onClick={onBack}>Plan another week</Button></div>}
     <ol className="schedule" aria-label="Your seven days">
       {days.map((d,i)=>{
-        const s=sessions.find(item=>item.day===i)
-        const minutes=minutesOn(p,i)
+        const slot=accepted && slots.find(item=>item.workout.session.day===i)
+        const s=slot?slot.workout.session:sessions.find(item=>item.day===i)
+        const minutes=slot?slot.workout.minutes:minutesOn(p,i)
         const day=d.toLocaleDateString('en-GB',{weekday:'short'})
-        const record=savedResults.get(s)
-        const done=record && stats(record).full
+        const {record,done}=slot||{}
         const label=<span className="day-name">{day} {d.getDate()}</span>
         return <li key={i}>{s ?
-          <button className="workout-row" onClick={()=>record?setPage({id:record.id,session:s}):accepted?open(s):setDetail(s)}
-            aria-label={day+' '+d.getDate()+', '+s.title+', '+(record?(done?'complete':'partial')+', view result':minutes+' min, view exercises')}>
-            {label}<strong>{s.title}</strong><small>{record?(done?'Done':'Partial'):minutes+' min'}</small>{done?<CircleCheck size={17}/>:<ChevronRight size={17}/>}
+          <button className="workout-row" onClick={()=>record&&!slot.draft?viewResult(slot):accepted?open(slot):setDetail(s)}
+            aria-label={day+' '+d.getDate()+', '+s.title+', '+(slot?.draft?'resume':record?(done?'complete':'partial')+', view result':minutes+' min, view exercises')}>
+            {label}<strong>{s.title}</strong><small>{slot?.draft?'Resume':record?(done?'Done':'Partial'):minutes+' min'}</small>{done?<CircleCheck size={17}/>:<ChevronRight size={17}/>}
           </button> :
           <div className="rest-row">{label}Rest day</div>}</li>
       })}
@@ -138,6 +127,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
           <p className="text-sm text-center mt-3">{account?'Saves to your account.':'Saves in this browser. No sign-up needed.'}</p>}
       </>}
     </footer>
+    {accepted && <Navigation tab={tab} go={go}/>}
     {detail && <Detail session={detail} minutes={minutesOn(p,detail.day)} onClose={()=>setDetail(null)}/>}
   </main>
 }

@@ -8,6 +8,8 @@ import { Account, supabase, getPlan, storePlan } from './account'
 import { Editor, Plan } from './Plan'
 import { initial, localDate, validPlan } from '../shared/week'
 
+import { currentWeek } from '../shared/schedule'
+
 const guestKey='keepone.guest.week.v1'
 function guestPlan(){
   try {
@@ -101,7 +103,7 @@ function App(){
     setError('')
     try {
       const res=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({preferences:p,start:modal==='edit'?plan.start:start}),
+        body:JSON.stringify({preferences:p,start:modal==='edit'?currentWeek(plan,localDate()).start:start}),
         signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
       if(!res.ok) throw Error()
       const next=await res.json()
@@ -159,7 +161,7 @@ function App(){
     {view==='quiz' && <Wizard key={step} step={step} value={answers} start={start}
       onChange={setAnswers} onNext={()=>step===2?generate(answers):setStep(step+1)}
       onBack={previous} busy={busy} error={error}/>}
-    {(view==='preview'||view==='saved') && <Plan plan={plan} accepted={view==='saved'} revised={!!original}
+    {(view==='preview'||view==='saved') && <Plan key={view} plan={plan} accepted={view==='saved'} revised={!!original}
       onBack={()=>{if(!busy)view==='saved'?begin(plan.preferences):previous()}} onAccount={()=>setModal(user?'account':'signup')}
       onAdjust={()=>{if(!busy){setModal('edit');setError('')}}} onRevert={revert}
       onSave={accept} busy={busy} account={user} error={modal?null:error} persistent={persistent}/>}
@@ -172,7 +174,7 @@ function App(){
       </>}
       {error && <p role="alert">{error}</p>}
     </main>}
-    {modal==='edit' && <Editor value={plan.preferences} start={plan.start} onBuild={generate} onClose={cancel} busy={busy} error={error}/>}
+    {modal==='edit' && <Editor value={plan.preferences} start={currentWeek(plan,localDate()).start} onBuild={generate} onClose={cancel} busy={busy} error={error}/>}
     {modal && modal!=='edit' && <Account initialMode={modal} close={cancel} user={user} hasPlan={!!saved}
        signOut={signOut} newWeek={()=>begin(saved?.preferences)}/>}
   </div>

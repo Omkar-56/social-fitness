@@ -7,6 +7,7 @@ import {format, equipment, moves, localDate} from '../shared/week'
 import {clock, advance, skip, startRun, validRun, summarize, stats} from '../shared/training'
 import {Button, Sheet} from './components'
 import {readStored, writeStored} from './useWorkoutLog'
+import {runKey} from '../shared/schedule'
 import {Guide,videoLibrary} from './Guide'
 import './workout.css'
 
@@ -30,7 +31,6 @@ function ExerciseLine({id,name,description,icon:Icon,index,time}) {
   </details>
 }
 
-const runKey=(w,owner)=>['keepone.run',owner||'guest',w.scheduled,w.minutes,...w.session.moves].join('.')
 function Overview({workout,log,back,begin,empty}){
   const {minutes,session,rounds,scheduled,blocks}=workout
   const {warm,cool}=format[minutes]
@@ -39,7 +39,7 @@ function Overview({workout,log,back,begin,empty}){
   const draft=readStored(runKey(workout,log.owner))
   const resume=validRun(workout,draft) && !log.results.some(r=>r.id===draft.id)
   return <main className="view padded training-overview">
-    <Heading back={back}>{today?'Today’s workout':prettyDate(scheduled)}</Heading>
+    <Heading back={back} label="Back">{today?'Today’s workout':prettyDate(scheduled)}</Heading>
     <div className="workout-cover">
       <img alt="" src="/lace-up.png"/>
       <span><Clock3 size={15}/>{minutes} min</span>
@@ -80,7 +80,7 @@ function Ring({seconds,fraction,paused}){
 
 // Use the monotonic clock rather than counting interval callbacks. A checkpoint
 // is saved once per second, on pause, and whenever a phase changes.
-function Player({workout,initial,storageKey,finish,discard,onEmpty}){
+function Player({workout,initial,storageKey,finish,leave,onEmpty}){
   const {rounds,blocks,session}=workout
   const [run,setRun]=useState(initial)
   const live=useRef(initial)
@@ -221,21 +221,22 @@ function Player({workout,initial,storageKey,finish,discard,onEmpty}){
     {exiting && <Sheet title="Finish early?" onClose={()=>setExiting(false)}>
       <p className="mb-5">{canSave?'Your time and completed sets can be saved. The timer is paused.':'The timer is paused. No exercise time has been recorded yet.'}</p>
       <Button icon={Play} onClick={resume}>Resume workout</Button>
+      <button className="minor w-full" onClick={leave}>Save for later</button>
       {canSave && <button className="minor w-full mt-2" onClick={()=>saveFinal(live.current)}>Save and finish</button>}
-      <button className="minor w-full discard" onClick={()=>{writeStored(storageKey,null);discard()}}>Discard workout</button>
+      <button className="minor w-full discard" onClick={()=>{writeStored(storageKey,null);leave()}}>Discard workout</button>
     </Sheet>}
   </main>
 }
 
 function durationShort(ms) {return ms<60000?ms/1000+'s':ms/60000+' min'}
 
-export function Workout({workout,log,back,showResult}){
-  const [run,setRun]=useState(null)
+export function Workout({workout,log,back,showResult,initialRun}){
+  const [run,setRun]=useState(initialRun||null)
   const [empty,setEmpty]=useState(false)
   useEffect(()=>{window.scrollTo(0,0)},[run])
   if(!run)return <Overview workout={workout} log={log} back={back} begin={setRun} empty={empty}/>
   return <Player workout={workout} initial={run} storageKey={runKey(workout,log.owner)}
-    finish={record=>{log.save(record);showResult(record.id)}} discard={back}
+    finish={record=>{log.save(record);showResult(record.id)}} leave={back}
     onEmpty={()=>{setEmpty(true);setRun(null)}}/>
 }
 
@@ -291,7 +292,7 @@ export function Result({record,log,close,back,again}){
   </main>
 }
 
-export function LogList({log,back,open}){
+export function LogList({log,back,open,children}){
   return <main className="view padded log-view">
     <Heading back={back}>Workout history</Heading>
     <h1 className="display">Your sessions<span className="text-lime">.</span></h1>
@@ -312,5 +313,6 @@ export function LogList({log,back,open}){
       <div><strong>{r.title}</strong><small>{prettyDate(r.performed_on)} · {timeOfDay(r)} · {stats(r).full?'Complete':'Partial'}</small></div>
       <b>{clock(r.elapsed_seconds)}</b><ChevronRight size={17}/>
     </button>)}
+    <footer className="mt-auto">{children}</footer>
   </main>
 }

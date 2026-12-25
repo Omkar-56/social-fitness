@@ -99,12 +99,6 @@ h2,h3 {font-size:1.07rem;font-weight:800;letter-spacing:-.02em}
 .why {margin-block:20px 14px;padding:15px 17px;background:#282e21;border-radius:16px}
 .why h2 {font-size:.97rem;color:var(--color-lime)}
 .why p {font-size:.87rem;color:#e1e4d9;margin-top:5px}
-.next-up {margin:19px 0 12px;padding:14px 16px 16px;border-radius:19px;background:#272a23}
-.next-up small {color:var(--color-lime);font-weight:750}
-.next-up h2 {font-size:1.24rem;line-height:1.35;margin:2px 0 14px}
-.next-up .primary {min-height:48px;border-radius:13px;font-size:.97rem}
-.next-up + .schedule .workout-row {min-height:54px}
-.next-up + .schedule .rest-row {min-height:38px}
 .schedule {margin-bottom:20px;font-size:.93rem}
 .schedule li+li {border-top:1px solid var(--line)}
 .workout-row,.rest-row {display:flex;gap:8px;width:100%;align-items:center;text-align:left}
