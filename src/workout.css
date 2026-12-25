@@ -1,0 +1,128 @@
+.workout-head {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px}
+.workout-head strong {font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.log-link {display:inline-flex;align-items:center;gap:7px;font-size:.92rem;font-weight:750;min-height:44px}
+.log-link i {height:7px;width:7px;border-radius:50%;background:var(--color-lime)}
+.import-guests {background:#292e23;border-radius:18px;padding:18px;margin-bottom:8px}
+.import-guests p {font-size:.88rem;margin:7px 0 16px}
+.log-link:hover,.player-meta button:hover {color:var(--color-lime)}
+.week-progress {display:flex;align-items:center;gap:13px;font-size:.78rem;color:var(--color-lime);font-weight:750;margin-top:13px}
+.week-progress progress {flex:1;height:5px;accent-color:var(--color-lime);border:0;background:#393c35;border-radius:5px;overflow:hidden}
+.week-progress progress::-webkit-progress-bar {background:#393c35}
+.week-progress progress::-webkit-progress-value {background:var(--color-lime)}
+.workout-cover {margin-top:18px;position:relative;border-radius:20px;overflow:hidden;height:clamp(132px,22svh,193px)}
+.workout-cover img {height:100%;width:100%;object-fit:cover;object-position:center 66%}
+.workout-cover span {position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:5px;background:var(--ink);border-radius:50px;padding:6px 11px;font-size:.8rem;font-weight:800}
+.session-title {margin:21px 0 16px}
+.session-title .display {font-size:clamp(2rem,8.7vw,2.42rem);line-height:1.12;text-wrap:balance}
+.session-title p {display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.88rem;font-weight:650}
+.session-title i {height:4px;width:4px;border-radius:50%;background:#858880;margin:0 3px}
+.movement-list {border-block:1px solid var(--line)}
+.movement-list details + details {border-top:1px solid var(--line)}
+.movement summary {display:flex;align-items:center;gap:10px;min-height:49px;list-style:none;cursor:pointer;font-size:.94rem}
+.movement summary::-webkit-details-marker {display:none}
+.movement summary strong {flex:1;font-weight:750;letter-spacing:-.015em}
+.movement summary b,.movement summary>svg:first-child {width:21px;text-align:center;color:var(--color-lime);font-size:.79rem;flex-shrink:0}
+.movement summary svg:last-child {color:#b9bcb5;transition:transform .18s}
+.movement[open] summary svg:last-child {transform:rotate(180deg)}
+.movement summary:hover strong {color:var(--color-lime)}
+.movement p {font-size:.9rem;padding:0 14px 13px 31px;max-width:38ch}
+.main-set {display:flex;justify-content:space-between;border-radius:9px;padding:8px 12px;background:#2b3022;color:var(--color-lime);font-size:.8rem;font-weight:750}
+.main-set span:first-child {letter-spacing:.055em;text-transform:uppercase}
+.training-start {margin-top:auto;padding-top:18px;background:var(--ink);position:sticky;bottom:0}
+.training-start p {text-align:center;font-size:.9rem;margin-bottom:8px}
+@media(max-height:800px){.training-start {position:static}.training-start p {font-size:.8rem}}
+
+.training-player {text-align:center;--clock:var(--color-lime);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.resting {--clock:#f8f8ed}
+.workout-head .round[aria-pressed=true] {color:var(--color-lime)}
+.workout-progress {display:flex;gap:3px;margin:18px 0 4px}
+.workout-progress i {background:#434541;height:5px;border-radius:6px;overflow:hidden}
+.workout-progress span {display:block;background:var(--color-lime);height:100%}
+.phase {margin:auto 0;padding:21px 0 16px}
+.eyebrow {font-size:.8rem;color:var(--color-muted);font-weight:800;text-transform:uppercase;letter-spacing:.075em;margin-bottom:10px}
+.phase .display {text-wrap:balance;font-size:clamp(2.1rem,9vw,2.7rem);line-height:1.12}
+.clock-ring {
+  position:relative;width:min(100%,34svh,282px);aspect-ratio:1;color:var(--clock);margin:auto;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;isolation:isolate;
+  background:radial-gradient(closest-side,#ffffff06,#ffffff02 88%,transparent 90%);container-type:inline-size;
+}
+.clock-ring svg {width:100%;height:100%;position:absolute;inset:0;fill:none;z-index:-1}
+.clock-ring [role=timer] {font:400 28cqw/1.1 Anton,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.clock-ring small {font-weight:800;margin-top:4cqw;font-size:4.6cqw;text-transform:uppercase;letter-spacing:.1em}
+.guidance {margin:auto;max-width:33ch;color:var(--paper);font-size:1.05rem;line-height:1.5;font-weight:650;padding:20px 0}
+.coming-up {display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:right;padding:15px 0;border-top:1px solid var(--line)}
+.coming-up span {color:var(--color-muted);font-size:.825rem;flex-shrink:0}
+.coming-up strong {letter-spacing:-.02em;font-size:.92rem}
+.player-bottom {margin-top:12px}
+.player-meta {display:flex;justify-content:space-between;align-items:center;padding-top:7px}
+.player-meta small {font-size:.86rem}
+.player-meta button {display:flex;align-items:center;gap:7px;font-size:.91rem;font-weight:800}
+.discard {color:#ffc2a6}
+.victory {margin:24px 0 22px}
+.result-icon {display:grid;place-items:center;color:var(--ink);background:var(--color-lime);width:58px;height:58px;border-radius:50%;margin-bottom:19px;position:relative}
+.result-icon::after {content:'';position:absolute;height:26px;left:70px;width:51px;transform:skew(-23deg);background:linear-gradient(90deg,#bfe93f 0 22%,transparent 22% 38%,#bfe93f99 38% 60%,transparent 60% 76%,#bfe93f44 76% 100%)}
+.victory .display {font-size:clamp(2.05rem,8.8vw,2.48rem)}
+.victory p {margin-top:8px;font-size:.9rem}
+.totals {display:grid;grid-template-columns:repeat(3,1fr);padding:18px 2px;background:#262b20;border-radius:18px}
+.totals>div {display:grid;gap:5px;justify-items:center}
+.totals>div+div {border-left:1px solid #484d42}
+.totals strong {font:400 1.86rem/1.15 Anton,sans-serif;color:var(--color-lime)}
+.totals small {font-size:.8rem;font-weight:650}
+.time-note {font-size:.78rem;text-align:center;margin-top:9px}
+.set-list {margin:13px 0}
+.set-list>div {min-height:43px;display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.set-list span {flex:1;font-size:.9rem;font-weight:700}
+.set-list small,.set-list b {font-size:.8rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.set-list b {text-align:right;min-width:48px}
+.effort {margin:10px 0 16px}
+.effort h2 {display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.effort h2 small {font-weight:500}
+.effort>div {display:flex;gap:8px}
+.effort button {flex:1;border-radius:13px;border:1px solid #51554e;background:#242623;font-weight:750;font-size:.88rem}
+.effort button[aria-pressed=true] {color:var(--color-lime);background:#2c3321;border-color:var(--color-lime)}
+.results footer {margin-top:auto}
+.result-status {display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;font-size:.86rem;color:#c8cbc4;margin:5px 0 13px}
+.result-status button,.result-status svg {color:var(--color-lime);font-weight:800}
+.log-view .display {margin:30px 0}
+.empty-log {display:grid;justify-items:center;text-align:center;gap:12px;margin:auto 0}
+.empty-log svg {color:var(--color-lime)}
+.empty-log .primary {margin-top:14px}
+.log-row {display:flex;align-items:center;text-align:left;gap:10px;border-bottom:1px solid var(--line);padding:17px 0;font-size:.94rem}
+.log-row div {flex:1}
+.log-row small {font-size:.8rem;display:block;margin-top:5px}
+.log-row svg {color:var(--color-lime)}
+.log-row b {font-size:.85rem}
+@media(max-height:790px){
+  .clock-ring {width:min(100%,30svh,235px)}
+  .phase {padding:16px 0 12px}
+  .guidance {font-size:1rem;padding:15px 0}
+  .player-bottom {margin-top:7px}
+  .workout-cover {margin-top:12px;height:clamp(105px,19svh,148px)}
+  .session-title {margin:14px 0 8px}
+  .movement summary {min-height:44px}
+  .training-start {padding-top:12px}
+  .victory {margin:16px 0}
+  .result-icon {width:48px;height:48px;margin-bottom:12px}
+  .set-list>div {min-height:38px}
+}
+@media(max-height:690px),(max-width:355px){
+  .workout-progress {margin-top:10px}
+  .phase {padding:13px 0 9px}
+  .phase .display {font-size:1.92rem}
+  .eyebrow {margin-bottom:6px}
+  .clock-ring {width:min(100%,28svh)}
+  .clock-ring small {font-size:.65rem}
+  .guidance {padding:9px 0;font-size:.94rem}
+  .coming-up {padding:10px 0}
+  .coming-up strong {font-size:.85rem}
+  .player-bottom {margin-top:5px}
+  .plan header button {font-size:.78rem;gap:4px}
+  .movement summary {font-size:.85rem;gap:7px}
+  .session-title p {font-size:.81rem;gap:5px}
+  .log-row small {font-size:.75rem}
+  .totals strong {font-size:1.55rem}
+  .totals small,.effort button {font-size:.78rem}
+  .set-list>div {gap:7px}
+  .training-start {position:static}
+  .training-overview .movement summary {min-height:42px}
+}
