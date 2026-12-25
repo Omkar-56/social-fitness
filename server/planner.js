@@ -1,5 +1,5 @@
 import { embed } from './model.js'
-import { goals, equipment, moves, format, validPreferences, validPlan } from '../shared/week.js'
+import { goals, equipment, moves, format, validPreferences, validPlan, minutesOn } from '../shared/week.js'
 
 // The model selects from short, curated circuits. It cannot invent exercises or
 // override a time, recovery or equipment constraint.
@@ -42,20 +42,25 @@ async function similarity(p) {
 export async function buildPlan(preferences,start,rank=similarity) {
   if (!validPreferences(preferences)) throw new TypeError('Invalid selections')
   const p=preferences
-  let scores, engine
-  try {
-    scores=await rank(p,descriptions)
-    if (scores.length!==circuits.length || !scores.every(Number.isFinite)) throw Error('Bad ranking')
-    engine='minilm'
-  } catch {
-    engine='preset'
-    scores=circuits.map(()=>0)
-  }
+  let engine='minilm'
+  const rankings=new Map()
   const used=new Set()
   const sessions=[]
   const kitMoves={weights:['db','carry'],band:['pull','rotate'],mat:['bridge','cat']}
   let gearIndex=0
   for (const [i,day] of p.days.entries()) {
+    const minutes=minutesOn(p,day)
+    if(!rankings.has(minutes)){
+      try {
+        const scores=await rank({...p,minutes},descriptions)
+        if(scores.length!==circuits.length || !scores.every(Number.isFinite))throw Error('Bad ranking')
+        rankings.set(minutes,scores)
+      } catch {
+        engine='preset'
+        rankings.set(minutes,circuits.map(()=>0))
+      }
+    }
+    const scores=rankings.get(minutes)
     // Avoid back-to-back strength circuits. Consecutive days alternate with a lighter day.
     const light=day===p.days[i-1]+1 && !sessions.at(-1)?.light
     const focus=light ? 'mobility' : p.goal
@@ -64,7 +69,7 @@ export async function buildPlan(preferences,start,rank=similarity) {
       .filter(c=>c.focus===focus)
     const best=candidates.sort((a,b)=>b.score-a.score)[0]
     used.add(best.title)
-    const ids=best.ids.slice(0,format[p.minutes].count)
+    const ids=best.ids.slice(0,format[minutes].count)
     const eligible=p.gear.filter(id=>best.focus!=='mobility' || id==='mat')
     if(eligible.length) {
       const gear=eligible[gearIndex % eligible.length]

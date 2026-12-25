@@ -10,6 +10,10 @@ export const equipment = {
 export const lengths = [5, 10, 15, 20]
 export const initial = {goal:'habit', days:[0,2,4], minutes:10, gear:[]}
 
+// Earlier plans contain only a shared daily allowance. Keep those plans usable.
+export const minutesOn=(p,day)=>p.daily?.[day] ?? p.minutes
+export const weekTotal=p=>p.days.reduce((total,d)=>total+minutesOn(p,d),0)
+
 // Days are offsets from the local start date. Noon avoids DST and midnight shifts.
 export function localDate(d = new Date()) {
   return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n => String(n).padStart(2,'0')).join('-')
@@ -23,7 +27,9 @@ export function weekDates(start) {
 }
 
 export function validPreferences(p) {
-  if (!p || !Object.hasOwn(goals,p.goal) || typeof p.goal !== 'string' || !lengths.includes(p.minutes)) return false
+  if (!p || typeof p.goal !== 'string' || !Object.hasOwn(goals,p.goal) || !lengths.includes(p.minutes)) return false
+  if (p.daily!==undefined && (!p.daily || typeof p.daily!=='object' || Array.isArray(p.daily)
+    || Object.entries(p.daily).some(([day,n])=>!(/^[0-6]$/.test(day)) || !lengths.includes(n)))) return false
   const set = (v,max) => Array.isArray(v) && v.length <= max && new Set(v).size === v.length
   return set(p.days,7) && p.days.length>0 && p.days.every((d,i) =>
     Number.isInteger(d) && d>=0 && d<=6 && (!i || d>p.days[i-1])) &&
@@ -70,18 +76,22 @@ export function validPlan(plan) {
     && localDate(weekDates(plan.start)[0])===plan.start && Array.isArray(plan.sessions)
     && plan.sessions.length===p.days.length && plan.sessions.every((s,i)=>
       s?.day===p.days[i] && typeof s.title==='string' && s.title.length>0 && s.title.length<=40
-      && Array.isArray(s.moves) && s.moves.length===format[p.minutes].count && new Set(s.moves).size===s.moves.length
+      && Array.isArray(s.moves) && s.moves.length===format[minutesOn(p,s.day)].count && new Set(s.moves).size===s.moves.length
       && s.moves.every(id=>typeof id==='string' && Object.hasOwn(moves,id) && (!moves[id][2] || p.gear.includes(moves[id][2]))))
 }
 
 export function why(plan) {
-  const {minutes,goal}=plan.preferences
+  const {days,goal}=plan.preferences
+  const budgets=days.map(day=>minutesOn(plan.preferences,day))
+  const minutes=budgets[0]
   const used = new Set(plan.sessions.flatMap(s=>s.moves.map(id=>moves[id][2])).filter(Boolean))
   const names = Array.from(used,k=>({mat:'a mat',weights:'light dumbbells',band:'a band'})[k])
   const kit = names.length ? 'using '+new Intl.ListFormat('en').format(names) : 'without equipment'
   const focus = {habit:'build a habit with simple moves',strength:'practise strength exercises',cardio:'build stamina with low-impact moves',mobility:'work on mobility with gentle stretches'}
   const count=plan.sessions.length
-  const prefix = count===1 ? 'Your one '+minutes+'-minute session lets you ' : 'Each '+minutes+'-minute session fits your schedule. You’ll '
+  const prefix = count===1 ? 'Your '+minutes+' minutes let you ' :
+    new Set(budgets).size===1 ? 'You set aside '+minutes+' minutes a day. You’ll ' :
+    'Your days range from '+Math.min(...budgets)+' to '+Math.max(...budgets)+' minutes. You’ll '
   const light = plan.sessions.some(s=>s.light) && goal!=='mobility'
   return prefix+focus[goal]+' '+kit+'.'+(light?' Back-to-back days include a lighter routine.':'')
 }

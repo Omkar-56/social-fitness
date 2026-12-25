@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, SlidersHorizontal, Check, ChevronRight, Clock3, Sparkles, UserRound, ArrowUpRight, History, CircleCheck } from 'lucide-react'
-import { weekDates, moves, format, why, equipment, localDate } from '../shared/week'
+import { weekDates, moves, format, why, equipment, localDate, weekTotal, minutesOn } from '../shared/week'
 import { Sheet, Questions, Button, Back } from './components'
 import { Workout, Result, LogList } from './Workout'
 import { makeWorkout, matches, stats } from '../shared/training'
@@ -90,7 +90,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
     </header>
     <div className="plan-title">
       <h1 className="display">{revised?'Revised week':accepted?'My week':'Your first week'}<span className="text-lime">.</span></h1>
-      <p className="flex gap-2 items-center"><CalendarDays size={16}/>{date(days[0])} – {date(days[6])} · {n} {n===1?'session':'sessions'} · {n*p.minutes} min</p>
+      <p className="flex gap-2 items-center"><CalendarDays size={16}/>{date(days[0])} – {date(days[6])} · {n} {n===1?'session':'sessions'} · {weekTotal(p)} min</p>
       {accepted && !!savedResults.size && <div className="week-progress">
         <progress aria-label="Completed workouts" value={completed} max={n}/>{completed} of {n} complete
       </div>}
@@ -104,7 +104,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
       {plan.engine!=='minilm' && <p className="mt-1">AI is offline. We used a starter routine for your choices.</p>}
     </section>}
     {accepted && next && <div className="next-up">
-      <small>{doneToday?'Today · Completed':isToday?'Today · '+p.minutes+' min':'Next · '+days[next.day].toLocaleDateString('en-GB',{weekday:'long'})+' · '+p.minutes+' min'}</small>
+      <small>{doneToday?'Today · Completed':isToday?'Today · '+minutesOn(p,next.day)+' min':'Next · '+days[next.day].toLocaleDateString('en-GB',{weekday:'long'})+' · '+minutesOn(p,next.day)+' min'}</small>
       <h2>{next.title}</h2>
       <Button icon={ChevronRight} onClick={()=>doneToday?setPage({session:next,id:savedResults.get(next).id}):open(next)}>
         {doneToday?'View today’s result':isToday?'View today’s workout':'Preview next workout'}
@@ -114,14 +114,15 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
     <ol className="schedule" aria-label="Your seven days">
       {days.map((d,i)=>{
         const s=sessions.find(item=>item.day===i)
+        const minutes=minutesOn(p,i)
         const day=d.toLocaleDateString('en-GB',{weekday:'short'})
         const record=savedResults.get(s)
         const done=record && stats(record).full
         const label=<span className="day-name">{day} {d.getDate()}</span>
         return <li key={i}>{s ?
           <button className="workout-row" onClick={()=>record?setPage({id:record.id,session:s}):accepted?open(s):setDetail(s)}
-            aria-label={day+' '+d.getDate()+', '+s.title+', '+(record?(done?'complete':'partial')+', view result':p.minutes+' min, view exercises')}>
-            {label}<strong>{s.title}</strong><small>{record?(done?'Done':'Partial'):p.minutes+' min'}</small>{done?<CircleCheck size={17}/>:<ChevronRight size={17}/>}
+            aria-label={day+' '+d.getDate()+', '+s.title+', '+(record?(done?'complete':'partial')+', view result':minutes+' min, view exercises')}>
+            {label}<strong>{s.title}</strong><small>{record?(done?'Done':'Partial'):minutes+' min'}</small>{done?<CircleCheck size={17}/>:<ChevronRight size={17}/>}
           </button> :
           <div className="rest-row">{label}Rest day</div>}</li>
       })}
@@ -137,6 +138,6 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
           <p className="text-sm text-center mt-3">{account?'Saves to your account.':'Saves in this browser. No sign-up needed.'}</p>}
       </>}
     </footer>
-    {detail && <Detail session={detail} minutes={p.minutes} onClose={()=>setDetail(null)}/>}
+    {detail && <Detail session={detail} minutes={minutesOn(p,detail.day)} onClose={()=>setDetail(null)}/>}
   </main>
 }

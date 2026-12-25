@@ -88,6 +88,9 @@ h2,h3 {font-size:1.07rem;font-weight:800;letter-spacing:-.02em}
 .day {gap:6px;font-size:1.12rem;min-height:80px}
 .day small {font-size:.79rem}
 .duration {min-height:57px;font-size:.96rem}
+.when .daily-explainer {font-size:.835rem;margin:6px 0 12px}
+.budgets label {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:5px;font-size:.9rem;font-weight:700}
+.budgets select {color:var(--paper);font:inherit;background:#262725;border:1px solid #575b52;border-radius:11px;padding:6px 11px;min-height:44px;min-width:103px}
 .day[aria-pressed=true],.duration[aria-pressed=true] {background:var(--color-lime);border-color:var(--color-lime);color:var(--ink)}
 .day[aria-pressed=true] small {color:#434b2b}
 .plan-title {margin-top:20px}

@@ -1,9 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildPlan } from '../server/planner.js'
-import { validPlan,validPreferences,goals,initial,weekDates,localDate,moves,format,why } from '../shared/week.js'
+import { validPlan,validPreferences,goals,initial,weekDates,localDate,moves,format,why,weekTotal } from '../shared/week.js'
+import {makeWorkout} from '../shared/training.js'
 
 const start='2026-12-30'
+
+test('daily totals include every block, with a shared default for older plans',async()=>{
+  const p={...initial,daily:{0:5,4:20}}
+  const plan=await buildPlan(p,start,(_,library)=>library.map(()=>0))
+  assert.ok(validPlan(plan))
+  assert.equal(weekTotal(p),35)
+  assert.equal(weekTotal(initial),30)
+  assert.deepEqual(plan.sessions.map(s=>makeWorkout(plan,s).blocks.reduce((ms,b)=>ms+b.duration,0)/60000),[5,10,20])
+  assert.deepEqual(plan.sessions.map(s=>s.moves.length),[3,4,4])
+  for(const daily of [null,[],{1:-10},{0:30},{7:5},{3:'10'}]) assert.equal(validPreferences({...p,daily}),false)
+})
 
 test('the offline model selects a goal-specific circuit with no unavailable equipment',async()=>{
   const titles=new Set()

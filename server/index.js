@@ -13,9 +13,9 @@ app.post('/api/plan', async(req,res)=>{
     || localDate(weekDates(start)[0])!==start){
     return res.status(400).json({error:'Choose a goal, one or more days, a time and available gear.'})
   }
-  const {days,minutes,gear,goal}=p
+  const {days,minutes,daily,gear,goal}=p
   try {
-    const plan=await buildPlan({goal,days,minutes,gear},start)
+    const plan=await buildPlan({goal,days,minutes,daily,gear},start)
     res.set('Cache-Control','no-store').json(plan)
   } catch {
     res.status(503).json({error:'Please try building your week again.'})

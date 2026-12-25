@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowRight, ArrowLeft, X, Check, Footprints, Dumbbell, Activity, PersonStanding, StretchHorizontal, CircleDashed, Sparkles, LoaderCircle, BicepsFlexed } from 'lucide-react'
-import { goals, equipment, lengths, weekDates } from '../shared/week'
+import { goals, equipment, lengths, weekDates, weekTotal, minutesOn } from '../shared/week'
 
 export function Logo(){
   return <div className="flex items-center gap-2 font-extrabold text-[23px] tracking-[-.06em]">
@@ -92,12 +92,24 @@ export function Questions({step,value,onChange,start,compact=false}) {
       </button>)}
     </div>
     <small className="mt-3 block" aria-live="polite">{!p.days.length ? 'Pick at least one day to continue.' :
-      p.days.length+' '+(p.days.length===1?'session':'sessions')+' · '+p.days.length*p.minutes+' min this week'}</small>
-    <h2 className={compact?'mt-4 mb-3':'mt-9 mb-4'}>Time per workout</h2>
-    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Minutes per workout">
+      p.days.length+' '+(p.days.length===1?'session':'sessions')+' · '+weekTotal(p)+' min this week'}</small>
+    <h2 className={compact?'mt-4':'mt-7'}>How much time can you give each day?</h2>
+    <p className="daily-explainer">Total time, including warm-up, rests and cool-down.</p>
+    {!p.daily?<div className="grid grid-cols-4 gap-2" role="group" aria-label="Total minutes per day">
       {lengths.map(n=><button className="duration" type="button" key={n} aria-pressed={p.minutes===n}
         onClick={()=>set({minutes:n})}>{n} min</button>)}
-    </div>
+    </div>:<div className="budgets">
+      {p.days.map(day=><label key={day}>
+        {weekDates(start)[day].toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}
+        <select value={minutesOn(p,day)} onChange={e=>set({daily:{...p.daily,[day]:Number(e.target.value)}})}>
+          {lengths.map(n=><option key={n} value={n}>{n} min</option>)}
+        </select>
+      </label>)}
+    </div>}
+    {!!p.days.length && (p.days.length>1 || p.daily) && <button type="button" className="text-button text-lime"
+      onClick={()=>set(p.daily?{minutes:minutesOn(p,p.days[0]),daily:undefined}:{daily:{}})}>
+      {p.daily?'Use the same time each day':'Set time by day'}
+    </button>}
   </div>
   return <div className="options" role="group" aria-label="Available equipment">
     {Object.entries({none:'No equipment',...equipment}).map(([id,label])=>

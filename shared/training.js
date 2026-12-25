@@ -1,11 +1,11 @@
-import {format, moves, localDate, weekDates} from './week.js'
+import {format, moves, localDate, weekDates, minutesOn} from './week.js'
 
 export function clock(seconds) {
   return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 
 export function makeWorkout(plan,session) {
-  const {minutes}=plan.preferences
+  const minutes=minutesOn(plan.preferences,session.day)
   const {rounds,warm,cool}=format[minutes]
   const scheduled=localDate(weekDates(plan.start)[session.day])
   const blocks=[{
