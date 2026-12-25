@@ -7,6 +7,7 @@ import {format, equipment, moves, localDate} from '../shared/week'
 import {clock, advance, skip, startRun, validRun, summarize, stats} from '../shared/training'
 import {Button, Sheet} from './components'
 import {readStored, writeStored} from './useWorkoutLog'
+import {Guide,videoLibrary} from './Guide'
 import './workout.css'
 
 const prettyDate=day=>new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
@@ -19,13 +20,13 @@ function Heading({children,back,label='Back to my week',right}){
   </header>
 }
 
-function ExerciseLine({name,description,icon:Icon,index,time}) {
+function ExerciseLine({id,name,description,icon:Icon,index,time}) {
   return <details className="movement">
     <summary>
       {Icon?<Icon size={19}/>:<b>{String(index+1).padStart(2,'0')}</b>}
       <strong>{name}</strong><small>{time}</small><ChevronDown size={16}/>
     </summary>
-    <p>{description}</p>
+    <Guide id={id} cue={description}/>
   </details>
 }
 
@@ -48,14 +49,14 @@ function Overview({workout,log,back,begin,empty}){
       <p><Dumbbell size={17}/>{kit.join(', ')||'No equipment'}<i/><Repeat2 size={16}/>{rounds} {rounds===1?'round':'rounds'}</p>
     </div>
     <div className="movement-list">
-      <ExerciseLine name="Warm up" description={blocks[0].cue} icon={Zap} time={warm+' min'}/>
+      <ExerciseLine id="warm" name="Warm up" description={blocks[0].cue} icon={Zap} time={warm+' min'}/>
       <div className="main-set"><span>Main set</span><span>40s move · 20s rest</span></div>
-      {session.moves.map((id,i)=><ExerciseLine key={id} name={moves[id][0]} description={moves[id][1]} index={i} time="40s"/>)}
-      <ExerciseLine name="Cool down" description={blocks.at(-1).cue} icon={Wind} time={cool+' min'}/>
+      {session.moves.map((id,i)=><ExerciseLine key={id} id={id} name={moves[id][0]} description={moves[id][1]} index={i} time="40s"/>)}
+      <ExerciseLine id="cool" name="Cool down" description={blocks.at(-1).cue} icon={Wind} time={cool+' min'}/>
     </div>
     <footer className="training-start">
       {empty?<p role="status">No active time to save. Try another round when you’re ready.</p>:
-        resume ? <p>Paused during {blocks[draft.index].name.toLowerCase()}</p> : <p>Tap any move for instructions.</p>}
+        resume ? <p>Paused during {blocks[draft.index].name.toLowerCase()}</p> : <p>Tap a move for steps or <a href={videoLibrary} target="_blank" rel="noreferrer">see NHS videos ↗</a></p>}
       <Button icon={Play} onClick={()=>begin(resume?draft:startRun(workout))}>
         {resume?'Resume workout':today?'Start workout':'Do this workout now'}
       </Button>
@@ -86,6 +87,7 @@ function Player({workout,initial,storageKey,finish,discard,onEmpty}){
   const last=useRef(null)
   const [paused,setPaused]=useState(false)
   const [exiting,setExiting]=useState(false)
+  const [guide,setGuide]=useState(false)
   const [sound,setSound]=useState(false)
   const audio=useRef(null)
   const out=useRef(false)
@@ -197,7 +199,13 @@ function Player({workout,initial,storageKey,finish,discard,onEmpty}){
       <h1 className="display">{block.name}</h1>
     </div>
     <Ring seconds={Math.ceil(remainder/1000)} fraction={remainder/block.duration} paused={paused}/>
-    <p className="guidance">{block.cue}</p>
+    <div className="guidance"><p>{block.cue}</p>
+      {!rest && <button className="how-to" onClick={()=>{pause();setGuide(true)}}>How to do it <ChevronRight size={15}/></button>}
+    </div>
+    {guide && !rest && <Sheet title={block.name} onClose={()=>setGuide(false)}>
+      <Guide id={block.id||block.phase} cue={block.cue}/>
+      <Button onClick={()=>{setGuide(false);resume()}} icon={Play}>Resume workout</Button>
+    </Sheet>}
     <div className="coming-up">
       <span>{following?.phase==='rest'?'After 20s rest':following?'Up next':'Finishing with'}</span>
       <strong>{next?next.name+' · '+durationShort(next.duration):'Your workout results'}</strong>

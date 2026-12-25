@@ -26,6 +26,17 @@
 .movement[open] summary svg:last-child {transform:rotate(180deg)}
 .movement summary:hover strong {color:var(--color-lime)}
 .movement p {font-size:.9rem;padding:0 14px 13px 31px;max-width:38ch}
+.move-guide p {font-size:.93rem;margin-bottom:10px;text-align:left;line-height:1.5}
+.move-guide p strong,.guidance p {color:var(--paper)}
+.guidance p {font-size:inherit}
+.move-guide a,.how-to,.training-start a {color:var(--color-lime);font-weight:750}
+.move-guide a,.how-to {display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:.88rem}
+.movement .move-guide {padding:0 12px 10px 31px}
+.movement .move-guide p {padding:0}
+.sheet .move-guide {margin-bottom:15px}
+.training-player .guidance {padding-block:9px 0}
+.training-player .clock-ring {max-width:min(32svh,266px)}
+@media(max-height:790px){.training-player .clock-ring {max-width:27svh}}
 .main-set {display:flex;justify-content:space-between;border-radius:9px;padding:8px 12px;background:#2b3022;color:var(--color-lime);font-size:.8rem;font-weight:750}
 .main-set span:first-child {letter-spacing:.055em;text-transform:uppercase}
 .training-start {margin-top:auto;padding-top:18px;background:var(--ink);position:sticky;bottom:0}
