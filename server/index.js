@@ -1,4 +1,5 @@
 import express from 'express'
+import {installReminders} from './reminders.js'
 import { fileURLToPath } from 'node:url'
 import { buildPlan, warmup } from './planner.js'
 import { validPreferences, localDate, weekDates } from '../shared/week.js'
@@ -21,6 +22,7 @@ app.post('/api/plan', async(req,res)=>{
     res.status(503).json({error:'Please try building your week again.'})
   }
 })
+installReminders(app)
 app.use('/api', (_req,res)=>res.sendStatus(404))
 if (process.argv.includes('--dev')) {
   const {createServer}=await import('vite')
