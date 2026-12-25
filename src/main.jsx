@@ -9,6 +9,7 @@ import { Editor, Plan } from './Plan'
 import { initial, localDate, validPlan } from '../shared/week'
 
 import { currentWeek } from '../shared/schedule'
+import { stopReminders } from './Reminders'
 
 const guestKey='keepone.guest.week.v1'
 function guestPlan(){
@@ -153,6 +154,7 @@ function App(){
     else restore()
   }
   const signOut=async()=>{
+    try {await stopReminders()} catch { /* Signing out must remain possible offline. */ }
     const {error}=await supabase.auth.signOut({scope:'local'})
     if(error){setModal(null);setError('Sign out failed. Please try again.')}
   }

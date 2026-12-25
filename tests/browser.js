@@ -345,6 +345,73 @@ test('Keep One onboarding in Edge',async t=>{
     await tap('Home')
     await page.getByText('1 of 3 workouts done').waitFor()
   })
+  await t.test('reminders are opt-in, editable and removable, with simulated browser push',async ctx=>{
+    const {page,tap,btn,shot}=await newPage(ctx,390,844,true)
+    const requests=[]
+    await page.route('**/api/reminders',async route=>{
+      requests.push(route.request().postDataJSON())
+      await route.fulfill({status:204})
+    })
+    await page.addInitScript(()=>{
+      window.prompts=0
+      window.unsubscribed=false
+      Object.defineProperty(window,'Notification',{value:{
+        permission:'default',
+        requestPermission(){window.prompts++;return this.permission=window.choice||'granted'}
+      }})
+      const fake={
+        endpoint:'https://fcm.googleapis.com/fcm/send/test',
+        keys:{auth:'a'.repeat(22),p256dh:'b'.repeat(87)},
+        unsubscribe(){window.unsubscribed=true;return Promise.resolve(true)}
+      }
+      // Exercise a real worker registration but never contact a push provider.
+      PushManager.prototype.getSubscription=async()=>localStorage.getItem('keepone.reminders.v1')?fake:null
+      PushManager.prototype.subscribe=async options=>{
+        if(options.applicationServerKey.byteLength!==65||!options.userVisibleOnly)throw Error()
+        return fake
+      }
+    })
+    await page.reload()
+    await tap('Start as a guest')
+    await tap('Continue')
+    await tap('Continue')
+    await tap('See my week')
+    await tap('Use this plan')
+    const bell=btn('Workout reminders')
+    assert.equal(await bell.getAttribute('aria-pressed'),'false')
+    await bell.tap()
+    await shot('reminders')
+    assert.equal(await page.evaluate(()=>window.prompts),0)
+    assert.equal(requests.length,0)
+    await page.evaluate(()=>window.choice='denied')
+    await tap('Turn on reminders')
+    await page.getByText(/Notifications are blocked/).waitFor()
+    assert.equal(requests.length,0)
+    await tap('Close')
+    await page.evaluate(()=>{Notification.permission='default';window.choice='granted'})
+    await bell.tap()
+    await page.getByRole('group',{name:'Reminder days'}).getByRole('button').nth(1).tap()
+    await page.getByLabel('Remind me at').fill('09:15')
+    await tap('Turn on reminders')
+    await page.getByRole('dialog').waitFor({state:'hidden'})
+    assert.equal(await bell.getAttribute('aria-pressed'),'true')
+    assert.equal(requests.length,1)
+    assert.equal(requests[0].optIn,true)
+    assert.equal(requests[0].days.length,2)
+    assert.equal(requests[0].time,'09:15')
+    await bell.tap()
+    await page.getByLabel('Remind me at').fill('10:20')
+    await tap('Save changes')
+    await page.getByRole('dialog').waitFor({state:'hidden'})
+    assert.equal(requests[1].time,'10:20')
+    assert.equal(requests[1].token,requests[0].token)
+    await bell.tap()
+    await tap('Turn off reminders')
+    await page.getByRole('dialog').waitFor({state:'hidden'})
+    assert.equal(await bell.getAttribute('aria-pressed'),'false')
+    assert.deepEqual(requests[2],{optIn:false,token:requests[0].token})
+    assert.ok(await page.evaluate(()=>window.unsubscribed))
+  })
   await t.test('responsive home',async ctx=>{
     const {page,shot}=await newPage(ctx)
     for(const [width,height] of [[375,667],[430,932],[1366,768],[1440,900]]){

@@ -7,6 +7,7 @@ import { startRun } from '../shared/training'
 import { scheduleFor, runKey } from '../shared/schedule'
 import { useWorkoutLog, readStored } from './useWorkoutLog'
 import { Home, Navigation, useToday } from './Home'
+import { Reminders } from './Reminders'
 
 export function Editor({value,start,onBuild,onClose,error,busy}){
   const [p,set]=useState(value)
@@ -57,11 +58,11 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   const today=useToday()
   const schedule=scheduleFor(plan,log.results,today,w=>readStored(runKey(w,log.owner)))
   const {preferences:p,start,sessions}=accepted?schedule.week:plan
+  const {slots,completed}=schedule
   const total=accepted?slots.reduce((sum,s)=>sum+s.workout.minutes,0):weekTotal(p)
   const days=weekDates(start)
   const date=d=>d.toLocaleDateString('en-GB',{month:'short',day:'numeric'})
   const n=sessions.length
-  const {slots,completed}=schedule
   const open=({workout,draft},auto=false)=>setPage({workout,run:auto?(draft||startRun(workout)):null})
   const viewResult=({workout,record})=>setPage({workout,id:record.id})
   const close=()=>setPage(null)
@@ -78,7 +79,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   if(accepted && tab==='history')return <LogList log={log} back={()=>go('week')} open={id=>setPage({id})}>
     <Navigation tab={tab} go={go}/>
   </LogList>
-  if(accepted && tab==='home')return <Home today={today} schedule={schedule} open={open}
+  if(accepted && tab==='home')return <Home reminders={<Reminders week={schedule.week} owner={log.owner}/>} today={today} schedule={schedule} open={open}
     viewResult={viewResult} go={go} account={account} onAccount={onAccount} log={log} error={error}/>
   return <main className="view padded plan">
     <header className="flex items-center justify-between">
