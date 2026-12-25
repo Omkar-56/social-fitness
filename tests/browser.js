@@ -39,7 +39,7 @@ test('Keep One onboarding in Edge',async t=>{
     const {page,tap,btn,shot}=await newPage(ctx)
     await shot('welcome')
     await tap('Sign in')
-    await page.getByLabel('Email').waitFor()
+    await page.getByLabel('Email').or(page.getByText(/Accounts are unavailable/)).waitFor()
     await tap('Close')
     await tap('Start as a guest')
     await shot('goal')
@@ -71,6 +71,9 @@ test('Keep One onboarding in Edge',async t=>{
     await page.reload()
     await btn('Start today’s workout').waitFor()
     await shot('home')
+    await page.setViewportSize({width:320,height:568})
+    await shot('training-small')
+    await page.setViewportSize({width:390,height:844})
     const plan=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
     assert.ok(['minilm','preset'].includes(plan.engine))
     assert.deepEqual(plan.preferences.gear,['weights'])
@@ -119,11 +122,17 @@ test('Keep One onboarding in Edge',async t=>{
   })
   await t.test('guest to account with simulated email and database responses, then sign out',async ctx=>{
     const {page,tap,btn}=await newPage(ctx)
+    await tap('Sign in')
+    if(await page.getByText(/Accounts are unavailable/).isVisible()){
+      ctx.skip('Supabase is optional in a guest-only build')
+      return
+    }
+    await tap('Close')
     const user={id:'fe3cc83a-5916-4719-aa22-7d2e4352a785',email:'guest@example.invalid',aud:'authenticated',role:'authenticated'}
     let stored=null,signups=0,failSync=false
     const results=new Map()
     // Keep auth tests local. No email, password or test account leaves the browser.
-    await page.route('https://*.supabase.co/**',async route=>{
+    await page.route(/\/(auth|rest)\/v1\//,async route=>{
       const {pathname}=new URL(route.request().url())
       const method=route.request().method()
       let json={}
@@ -301,6 +310,8 @@ test('Keep One onboarding in Edge',async t=>{
     await shot('desktop-overview')
     await page.locator('summary').first().tap()
     await page.getByText(/walk slowly/i).waitFor()
+    const link=await page.getByRole('link',{name:'NHS exercise videos'}).getAttribute('href')
+    assert.ok(link.startsWith('https://www.nhs.uk/'))
     await tap('Start workout')
     await tap('Interval sound')
     assert.equal(await btn('Interval sound').getAttribute('aria-pressed'),'true')

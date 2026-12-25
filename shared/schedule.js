@@ -45,15 +45,19 @@ export function scheduleFor(plan,results,today,checkpoint=()=>null){
   }
   const slots=week.sessions.map(s=>slot(week,s))
   const current=slots.find(x=>x.workout.scheduled===today)
-  const following=weekDates(week.start)[0]
-  following.setDate(following.getDate()+7)
-  const followingWeek={...week,start:localDate(following)}
-  const next=slots.find(x=>x.workout.scheduled>today && !x.done)
-    || followingWeek.sessions.map(s=>slot(followingWeek,s)).find(x=>!x.done)
-  const recommended=current && (!current.done||current.draft)?current:next
-  if(afterBreak && !current?.done && recommended && !recommended.draft){
-    const w=recommended.workout.scheduled>localDate(weekDates(week.start)[6]) ? followingWeek : week
-    recommended.workout=gentle(w,recommended.workout.session)
+  let upcoming=week
+  let next=slots.find(x=>x.workout.scheduled>today && !x.done)
+  // Rest days allow doing a future workout early, even across week boundaries.
+  // Each completely finished week accounts for at least one distinct result.
+  while(!next){
+    const date=weekDates(upcoming.start)[0]
+    date.setDate(date.getDate()+7)
+    upcoming={...week,start:localDate(date)}
+    next=upcoming.sessions.map(s=>slot(upcoming,s)).find(x=>!x.done)
+  }
+  const recommended=current||next
+  if(afterBreak && !recommended.done && !recommended.draft){
+    recommended.workout=gentle(current?week:upcoming,recommended.workout.session)
   }
   return {week,slots,current,next,completed:slots.filter(x=>x.done).length}
 }

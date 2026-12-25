@@ -51,3 +51,11 @@ test('people who train once weekly keep their regular duration when on schedule'
   assert.equal(scheduleFor(once,[first],'2027-01-04').current.workout.minutes,10)
   assert.equal(scheduleFor(once,[first],'2027-01-11').current.workout.minutes,5)
 })
+
+test('a rest day still has a next date if the coming week has been completed early',()=>{
+  const once={...plan,preferences:{...initial,days:[0]},sessions:[plan.sessions[0]]}
+  const today='2027-01-03'
+  const next=scheduleFor(once,[],today).next
+  const early={...result(next.workout),performed_on:today}
+  assert.equal(scheduleFor(once,[early],today).next.workout.scheduled,'2027-01-11')
+})
