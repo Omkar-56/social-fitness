@@ -18,8 +18,15 @@ export function enterGroup({nickname,name,code}){
 
 export const pageSize=8
 export function feed(groupId,limit,idsOnly=false){
-  return checked(supabase.from('group_posts').select(idsOnly?'id':'id,user_id,created_at,body,badge,photo')
+  const columns=idsOnly?'id':'id,user_id,created_at,body,badge,photo'
+  return checked(supabase.from('group_posts').select(columns+',group_reactions(user_id,kind)')
     .eq('group_id',groupId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(limit+1))
+}
+export function react(postId,owner,previous,kind){
+  const table=supabase.from('group_reactions')
+  if(!previous)return checked(table.insert({post_id:postId,kind}).select('kind').single())
+  const change=previous===kind?table.delete():table.update({kind})
+  return checked(change.eq('post_id',postId).eq('user_id',owner).select('kind').single())
 }
 export function publish(groupId,post){
   return checked(supabase.from('group_posts').insert({

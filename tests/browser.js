@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {join} from 'node:path'
+import {buildPlan} from '../backend/src/planning/planner.js'
 
 const url=process.env.TEST_URL || 'http://localhost:3000/'
 const shots=process.env.SHOTS
@@ -16,6 +17,12 @@ test('Keep One onboarding in Edge',async t=>{
     page.on('pageerror',e=>errors.push(e.message))
     ctx.after(async()=>{await page.close();assert.deepEqual(errors,[])})
     page.setDefaultTimeout(4500)
+    // Browser regression tests should never spend the developer's Gemini quota.
+    await page.route('**/api/plan',async route=>{
+      const {preferences,start}=route.request().postDataJSON()
+      const plan=await buildPlan(preferences,start,()=>{throw Error('offline fixture')})
+      await route.fulfill({json:plan})
+    })
     if(timed){
       await page.clock.install({time:new Date('2026-12-16T11:59:00Z')})
       await page.clock.pauseAt(new Date('2026-12-16T12:00:00Z'))
@@ -466,6 +473,14 @@ test('Keep One onboarding in Edge',async t=>{
           group_members:[{user_id:user.id,nickname:body.nickname_input},...(body.code?[{user_id:crypto.randomUUID(),nickname:'Ash'}]:[])]})
         json=id
       }
+      if(path==='group_reactions'){
+        const body=request.postDataJSON()||{}
+        const post=posts.find(p=>method==='POST'?p.id===body.post_id:'eq.'+p.id===url.searchParams.get('post_id'))
+        if(method!=='POST')assert.equal(url.searchParams.get('user_id'),'eq.'+user.id)
+        const remaining=(post.group_reactions||[]).filter(r=>r.user_id!==user.id)
+        post.group_reactions=method==='DELETE'?remaining:[...remaining,{user_id:user.id,kind:body.kind}]
+        json={kind:body.kind}
+      }
       if(path==='group_posts'){
         if(method==='GET')json=posts.filter(p=>'eq.'+p.group_id===url.searchParams.get('group_id'))
         if(method==='POST'){
@@ -524,7 +539,19 @@ test('Keep One onboarding in Edge',async t=>{
     assert.ok(posts[0].photo.startsWith('data:image/jpeg;base64,'))
     assert.ok(posts[0].photo.length<=245760)
     assert.equal(posts[0].group_id,groups[1].id)
+    posts[0].group_reactions=[{user_id:groups[1].group_members[1].user_id,kind:'cheer'}]
+    await tap('Refresh posts')
+    await tap('Cheer, 1')
+    await btn('Cheer, 2').waitFor()
+    assert.equal(await btn('Cheer, 2').getAttribute('aria-pressed'),'true')
+    await tap('Love, 0')
+    await btn('Love, 1').waitFor()
+    assert.equal(posts[0].group_reactions.length,2)
     await shot('group-feed')
+    await tap('Love, 1')
+    await btn('Love, 0').waitFor()
+    assert.equal(posts[0].group_reactions.length,1)
+    assert.equal(await btn('Cheer, 1').getAttribute('aria-pressed'),'false')
     await tap('Share a win')
     await page.getByRole('textbox').fill('My first full push-up!')
     await tap('Preview win')

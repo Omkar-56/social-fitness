@@ -2,7 +2,36 @@ import {useState,useEffect,useRef} from 'react'
 import {Check,Copy,Plus,RefreshCw,Trash2,Users} from 'lucide-react'
 import {Back,Button,Sheet} from '../../components/index.jsx'
 import {Composer,Win} from './Composer'
-import {feed,removePost,pageSize} from './api'
+import {feed,removePost,pageSize,react} from './api'
+
+const reactions=[['cheer','👏','Cheer'],['love','❤️','Love'],['strong','💪','Strong']]
+function Reactions({row,owner,refresh}){
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState(false)
+  const list=row.group_reactions||[]
+  const mine=list.find(r=>r.user_id===owner)?.kind
+  async function choose(kind){
+    if(busy)return
+    setBusy(true)
+    setError(false)
+    try{
+      await react(row.id,owner,mine,kind)
+    }catch{setError(true)}
+    finally{await refresh(true);setBusy(false)}
+  }
+  return <>
+    <div className="reactions" role="group" aria-label="React to this win" aria-busy={busy}>
+      {reactions.map(([kind,emoji,label])=>{
+        const count=list.filter(r=>r.kind===kind).length
+        return <button key={kind} disabled={busy} aria-pressed={mine===kind} aria-label={label+', '+count}
+          title={mine===kind?'Remove reaction':label} onClick={()=>choose(kind)}>
+          <span aria-hidden="true">{emoji}</span>{count||label}
+        </button>
+      })}
+    </div>
+    {error&&<p className="error" role="alert">Couldn’t update your reaction. Check the feed and try again.</p>}
+  </>
+}
 
 const when=value=>new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})
 export function Feed({group,owner,progress,initial,back,refreshMembers}){
@@ -27,6 +56,8 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
         const ids=await feed(group.id,limit,true)
         if(index!==revision.current)return
         if(ids.length===visible.current.length&&ids.every((r,i)=>r.id===visible.current[i].id)){
+          const byPost=new Map(ids.map(row=>[row.id,row.group_reactions]))
+          setPosts(previous=>previous?.map(post=>({...post,group_reactions:byPost.get(post.id)}))||[])
           setError('')
           return
         }
@@ -90,6 +121,7 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
         {row.user_id===owner&&<button aria-label="Delete win" onClick={()=>{setPending(row.id);setView('delete')}}><Trash2 size={17}/></button>}
       </header>
       <Win photo={row.photo} badge={row.badge} text={row.body}/>
+      <Reactions row={row} owner={owner} refresh={refresh}/>
     </article>)}
     {posts?.length>limit&&<button className="minor" onClick={()=>setLimit(limit+pageSize)}>Show older wins</button>}
     {view==='compose'&&<Composer group={group} progress={progress} initial={badge} onClose={close} onPosted={posted}/>}
