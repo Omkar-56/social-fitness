@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, House, Play, UserRound, UsersRound} from 'lucide-react'
+import {ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, House, Play, UserRound, UsersRound, Sparkles} from 'lucide-react'
 import {equipment, localDate, moves, weekDates} from '../../../../shared/week'
 import {Logo, Button} from '../../components/index.jsx'
 import {StreakButton} from '../progress/Badges'
@@ -23,7 +23,7 @@ export function useToday(){
 
 export function Navigation({tab,go}){
   return <nav className="app-nav" aria-label="Main">
-    {[[House,'Home','home'],[CalendarDays,'My week','week'],[History,'History','history'],[UsersRound,'Groups','groups']].map(([Icon,label,key])=>
+    {[[House,'Home','home'],[CalendarDays,'My week','week'],[Sparkles,'Coach','coach'],[History,'History','history'],[UsersRound,'Groups','groups']].map(([Icon,label,key])=>
       <button key={key} aria-current={tab===key?'page':undefined} onClick={()=>go(key)}><Icon size={17}/>{label}</button>)}
   </nav>
 }

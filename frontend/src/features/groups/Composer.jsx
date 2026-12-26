@@ -3,7 +3,8 @@ import {ArrowUpRight, Camera, ChevronRight, X} from 'lucide-react'
 import {Sheet,Button} from '../../components/index.jsx'
 import {badges} from '../../../../shared/progress'
 import {Medal} from '../progress/Badges'
-import {publish,photoPreview} from './api'
+import {publish} from './api'
+import {photoPreview} from '../../lib/photoPreview'
 
 export function Win({text,photo,badge}){
   const item=badge && badges.find(b=>b.id===badge)

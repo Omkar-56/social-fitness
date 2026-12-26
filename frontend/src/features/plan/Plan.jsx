@@ -14,6 +14,7 @@ import { Reminders } from '../home/Reminders.jsx'
 import {progressFor} from '../../../../shared/progress'
 import {Badges} from '../progress/Badges'
 import {Groups} from '../groups/Groups'
+import {Coach} from '../coach/Coach'
 
 export function Editor({value,start,onBuild,onClose,error,busy}){
   const [p,set]=useState(value)
@@ -61,6 +62,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   const [page,setPage]=useState(null)
   const [tab,setTab]=useState(initialTab||'home')
   const [share,setShare]=useState(null)
+  const [chat,setChat]=useState([])
   const [showBadges,setShowBadges]=useState(false)
   const log=useWorkoutLog(account)
   const today=useToday()
@@ -83,6 +85,9 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   },[page,tab,showBadges])
   if(showBadges)return <Badges progress={progress} back={()=>setShowBadges(false)}
     share={id=>{go('groups');setShare(id)}}/>
+  if(accepted && tab==='coach')return <Coach messages={chat} setMessages={setChat} preferences={p}>
+    <Navigation tab={tab} go={go}/>
+  </Coach>
   if(accepted && tab==='groups')return <Groups owner={log.owner} account={openGroupAccount}
     progress={progress} initial={share} clearShare={()=>setShare(null)}>
     <Navigation tab={tab} go={go}/>
@@ -114,7 +119,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
     {!accepted && <section className="why">
       <h2 className="flex items-center gap-2">{plan.engine==='gemini' && <Sparkles size={17}/>}Why this fits{plan.engine==='gemini'?' · Gemini':''}</h2>
       <p>{why(plan)} Your schedule repeats weekly. Adjust it anytime.</p>
-      {plan.engine==='preset' && <p className="mt-1">Gemini is unavailable. We used a starter routine for your choices.</p>}
+      {plan.engine==='preset' && <p className="mt-1">{plan.fallback==='missing_key'?'Gemini isn’t connected yet.':'Gemini is unavailable.'} We used a starter routine for your choices.</p>}
     </section>}
     <ol className="schedule" aria-label="Your seven days">
       {days.map((d,i)=>{
