@@ -22,7 +22,11 @@ The seven-day schedule repeats from its start date. A session with all sets comp
 
 ## Scope
 
-The earlier four social features, including My Wins under Progress Journey, remain possible follow-ups. The current build tests whether a beginner can get started independently and come back. Sharing and friend replies are absent from the working app. See the [research](fitness-product-research.md) and [concept comparison](concept-comparison.md) for the earlier direction.
+**Consistency and recognition.** Completion is measured by the actual training date. A gap of up to seven days between completed workouts keeps a streak active. A longer gap resets its current length while preserving the personal best and all awards. Month and year badges use calendar anniversaries, including short months. Sixty seconds of activity may prevent a lighter restart, but only a full set of exercises extends the streak.
+
+**My Wins in private groups.** Each signed-in user can create or join a group. Members can share a synced badge, text, a resized progress photo or all three. The preview names the audience. The user must explicitly publish. Only members see posts. Anyone with the code can join and read older posts. The author can remove a post without losing its badge. The original two-person exchange remains a design experiment.
+
+**AI selection.** A server-side Gemini call ranks preset routines using the goal, equipment and daily budgets. The fallback keeps onboarding available when AI is offline. Account details, friend posts and photos stay outside the request. See the [research](fitness-product-research.md) and [concept comparison](concept-comparison.md) for the earlier direction.
 
 ---
 

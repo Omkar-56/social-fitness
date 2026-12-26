@@ -8,16 +8,22 @@
 
 | Condensed request | AI contribution | Decision or correction |
 | --- | --- | --- |
-| Help a beginner get started quickly and explain the plan. | Explored signup and guest paths, then implemented a local MiniLM ranking step. | Keep the exercises curated. Code checks duration, available days and equipment. A labelled fallback handles model failure. |
+| Help a beginner get started quickly and explain the plan. | Explored signup and guest paths, then implemented a local MiniLM ranking step in the first build. Gemini now ranks the routines. | Keep the exercises curated. Code checks duration, available days and equipment. A labelled fallback handles model failure. |
 | Let someone train and save results. | Generated the interval player, checkpoint logic and result storage. | Separate elapsed and active time. A skipped exercise earns no set credit. Guest history transfers only on request. |
 | Ask for total time each day and explain the movements. | Added a shared daily budget with optional overrides, three short instructions per movement and links to [NHS resources](https://www.nhs.uk/live-well/exercise/strength-and-flex-exercise-plan-how-to-videos/). | Include rests, warm-up and cool-down in the budget. Pause the timer while the user reads. |
 | Build Home, support returning students and make reminders optional. | Added calendar logic, a five-minute return, opt-in Web Push and mobile tests. | Preserve normal weekly workouts for once-a-week users. A browser rerun exposed a weekly total computed before the schedule was available. The calculation now runs after the schedule loads. |
 
+## Streaks, groups and Gemini
+
+The owner requested time-based badges, groups for friends, optional personal wins, Gemini and separate frontend and backend folders. Codex implemented those flows and wrote account-isolation checks. A seven-day gap is allowed to fit once-a-week routines. Badge dates follow actual completed workouts, and the database checks the synced log before accepting a badge post. A photo is resized in the browser and shared only after preview.
+
+The [Gemini adapter](backend/src/planning/gemini.js) requests structured scores in one call per plan. The local environment had no Gemini credential. Tests used a simulated response and verified the preset path. No live model result is claimed.
+
 ## What was checked
 
-Automated checks exercise planning constraints, timer behaviour, week rollover, early and partial results, notification consent, local time and duplicate prevention. Playwright exercised phone and desktop layouts. Account and push-provider responses were simulated. No real reminder was sent. These checks cannot establish student preferences, retention or real-device delivery.
+Automated checks exercise planning constraints, timer behaviour, week rollover, early and partial results, notification consent, local time and duplicate prevention. Playwright exercised phone and desktop layouts. Browser tests simulated account, group and push-provider responses. A separate rolled-back transaction with three identities on the Keep One database verified membership, badge eligibility, post visibility and author-only deletion. No real reminder was sent. These checks cannot establish student preferences, retention or real-device delivery.
 
-The running app uses AI only to rank eligible exercise routines. User choices are processed by the app’s Node server. The model runs locally. It does not generate live health advice.
+The running app uses AI only to rank eligible exercise routines. User choices are processed by the app’s Node server. When configured, the Node server sends only the goal, equipment, time budgets and circuit descriptions to Google. It never sends posts, images, email or workout history.
 
 ---
 
