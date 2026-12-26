@@ -1,5 +1,7 @@
 # Keep One
 
+**[Open Keep One](https://keep-one-fitness.vercel.app)** · Choose **Start as a guest**, set your days and time, then select **See my week → Use this plan**. Start a workout from Home. Sign in only if you want account sync or private groups.
+
 A beginner workout planner that fits the time you have each day. Try it as a guest, follow a timer and build a streak at your own pace. Sign in to work toward a shared weekly goal with friends and share personal wins.
 
 [Product note (PDF)](docs/product-note.pdf) · [Product decisions](product-decision.md) · [User flows](user-flows.md) · [Growth plan](growth-strategy.md) · [AI use](ai-research-notes.md)
@@ -71,9 +73,15 @@ Tap the flame on **Home** or **History** to view your streak and collection. A c
 
 ## Optional reminders
 
+On the Vercel deployment, use the Home bell to choose days and a time, then open the downloaded calendar file to add recurring reminders. Manage changes and alerts in your calendar. The instructions below apply to the continuously running local Node server.
+
 Open the Home bell, choose workout days and local time, then **Turn on reminders** and grant browser permission. Use the same bell to change or disable them. New workout days require a fresh selection. Each browser opts in separately.
 
 Web Push needs a supported browser on localhost or HTTPS, a running Node server and access to the push provider. The scheduler checks every 15 seconds and attempts delivery once during the selected local minute. It skips missed times. Delivery can be delayed or blocked by the device. The local server stores signing keys and subscriptions in the ignored `.keepone` directory. Keep it private and persistent. This implementation assumes one server process.
+
+## Deploy on Vercel
+
+Deploy from the repository root. Vercel builds the Vite frontend in `dist` and serves the shared Express routes through `api/`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for account features and `GEMINI_API_KEY` as a sensitive server-only variable for AI features. Redeploy after setting variables. With the Vercel CLI linked to your own project, run `vercel deploy --prod`. Verify `/api/coach/status`, a guest plan and a completed session in a fresh browser.
 
 ## How it works
 
