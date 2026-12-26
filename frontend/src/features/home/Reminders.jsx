@@ -101,6 +101,27 @@ export function Reminders({week,owner='guest'}){
     setOpen(true)
   }
   async function enable(){
+    if(import.meta.env.CALENDAR_REMINDERS){
+      const next=new Date()
+      const [hour,minute]=time.split(':').map(Number)
+      next.setHours(hour,minute,0,0)
+      while(next<=new Date()||!days.includes(next.getDay()))next.setDate(next.getDate()+1)
+      const pad=n=>String(n).padStart(2,'0')
+      const start=String(next.getFullYear())+pad(next.getMonth()+1)+pad(next.getDate())+'T'+time.replace(':','')+'00'
+      const codes=['SU','MO','TU','WE','TH','FR','SA']
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Keep One//Workout//EN','BEGIN:VEVENT',
+        'UID:'+crypto.randomUUID()+'@keepone','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+        'DTSTART:'+start,'DURATION:PT5M','RRULE:FREQ=WEEKLY;BYDAY='+days.map(d=>codes[d]).join(','),
+        'SUMMARY:Keep One workout','URL:'+location.origin,'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY',
+        'DESCRIPTION:Time for your workout','END:VALARM','END:VEVENT','END:VCALENDAR','']
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}))
+      link.download='keep-one.ics'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      setOpen(false)
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -141,10 +162,10 @@ export function Reminders({week,owner='guest'}){
       {enabled?<BellRing size={20}/>:<Bell size={20}/>}
     </button>
     {open && <Sheet title="Workout reminders" onClose={()=>{if(!busy)setOpen(false)}}>
-      {perm==='unsupported'?<p>This browser doesn’t support push notifications. Try a supported browser on HTTPS or localhost.</p>:
-        perm==='denied'?<p>Notifications are blocked. To use reminders, allow notifications in your browser’s site settings.</p>:
+      {!import.meta.env.CALENDAR_REMINDERS&&perm==='unsupported'?<p>This browser doesn’t support push notifications. Try a supported browser on HTTPS or localhost.</p>:
+        !import.meta.env.CALENDAR_REMINDERS&&perm==='denied'?<p>Notifications are blocked. To use reminders, allow notifications in your browser’s site settings.</p>:
         <fieldset disabled={busy}>
-          <p className="mb-5">{enabled?'On for this browser.':'Off by default.'} Get one notification on each day you choose.</p>
+          <p className="mb-5">{import.meta.env.CALENDAR_REMINDERS?'Open the downloaded file in your calendar to add weekly reminders. Edit or remove them in your calendar.':(enabled?'On for this browser.':'Off by default.')+' Get one notification on each day you choose.'}</p>
           <h3 className="font-bold mb-2">Workout days</h3>
           <div className="flex gap-2 flex-wrap" role="group" aria-label="Reminder days">
             {available.map(d=><button key={d} className="duration px-3" aria-pressed={days.includes(d)}
@@ -155,7 +176,7 @@ export function Reminders({week,owner='guest'}){
           </label>
           <p className="mt-2 mb-6 text-sm">Local time · {zone().replaceAll('_',' ')}</p>
           <Button busy={busy} disabled={busy||!time||!days.length} onClick={enable} icon={enabled?Check:Bell}>
-            {enabled?'Save changes':'Turn on reminders'}
+            {import.meta.env.CALENDAR_REMINDERS?'Download calendar file':enabled?'Save changes':'Turn on reminders'}
           </Button>
         </fieldset>}
       {error && <p className="error mt-3" role="alert">{error}</p>}

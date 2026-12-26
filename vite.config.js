@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   root:"frontend",envDir:"..",
+  define:{'import.meta.env.CALENDAR_REMINDERS':JSON.stringify(process.env.VERCEL==='1')},
   build: { outDir:"../dist",emptyOutDir:true, rolldownOptions: { output: { codeSplitting: {
     groups: [{name:'supabase',test:/node_modules[\\/]@supabase[\\/]/}]
   } } } },
