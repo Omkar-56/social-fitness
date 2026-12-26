@@ -430,7 +430,7 @@ test('Keep One onboarding in Edge',async t=>{
     assert.deepEqual(requests[2],{optIn:false,token:requests[0].token})
     assert.ok(await page.evaluate(()=>window.unsubscribed))
   })
-  await t.test('groups, earned milestones and private sharing with simulated account endpoints',async ctx=>{
+  await t.test('groups, weekly goals, earned milestones and private sharing with simulated account endpoints',async ctx=>{
     const {page,tap,btn,shot}=await newPage(ctx,390,844,true)
     await tap('Start as a guest')
     await tap('Continue')
@@ -450,7 +450,8 @@ test('Keep One onboarding in Edge',async t=>{
     }
     await page.clock.resume()
     const user={id:crypto.randomUUID(),email:'member@example.invalid',aud:'authenticated',role:'authenticated'}
-    const groups=[],posts=[]
+    const groups=[],posts=[],goals=new Map()
+    let failGoalSave=false,failGoalRead=false
     const plan=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
     const dates=['2026-11-11','2026-11-18','2026-11-25','2026-12-02','2026-12-09','2026-12-16']
     const results=dates.map(day=>({user_id:user.id,id:crypto.randomUUID(),finished_at:day+'T09:00:00Z',
@@ -471,7 +472,31 @@ test('Keep One onboarding in Edge',async t=>{
         const id=crypto.randomUUID()
         groups.push({id,name:body.group_name||'Campus crew',invite_code:body.code||'EDCB1234ABCD',
           group_members:[{user_id:user.id,nickname:body.nickname_input},...(body.code?[{user_id:crypto.randomUUID(),nickname:'Ash'}]:[])]})
+        const target=body.code?6:3
+        goals.set(id,{monday:'2026-12-14',target,total:0,mine:0,wins:0,lastWin:null,joined:false,
+          canEdit:!body.code,editWeek:'2026-12-14',nextTarget:target})
         json=id
+      }
+      if(path==='group_goal'){
+        const {group_key,participate,new_target,target_week,...other}=request.postDataJSON()
+        assert.deepEqual(other,{})
+        const goal=goals.get(group_key)
+        if(failGoalRead){
+          failGoalRead=false
+          return route.fulfill({status:400,json:{message:'Test read failure'}})
+        }
+        if(new_target!==undefined){
+          assert.ok(goal.canEdit)
+          assert.equal(target_week,goal.editWeek)
+          if(failGoalSave){
+            failGoalSave=false
+            return route.fulfill({status:400,json:{message:'Test failure'}})
+          }
+          if(target_week===goal.monday)goal.target=new_target
+          goal.nextTarget=new_target
+        }
+        if(participate!==undefined)goal.joined=participate
+        json=goal
       }
       if(path==='group_reactions'){
         const body=request.postDataJSON()||{}
@@ -504,6 +529,44 @@ test('Keep One onboarding in Edge',async t=>{
     await page.getByLabel('Your name in this group').fill('Sam')
     await shot('create-group')
     await tap('Create group')
+    const target=page.locator('#weekly-target')
+    const toggle=page.getByRole('switch',{name:'Count my workouts'})
+    const bar=page.getByRole('progressbar',{name:'Group workouts completed'})
+    await btn('Count my workouts').waitFor()
+    assert.equal(await bar.getAttribute('max'),'3')
+    await shot('goal-start')
+    await tap('Weekly goal details · Edit goal')
+    await page.getByText(/This week’s target/).waitFor()
+    await target.fill('0')
+    assert.ok(await btn('Save target').isDisabled())
+    await target.fill('14')
+    await tap('Increase target')
+    assert.equal(await target.inputValue(),'15')
+    failGoalSave=true
+    await tap('Save target')
+    await page.getByText(/Couldn’t save that change/).waitFor()
+    assert.equal(await bar.getAttribute('max'),'3')
+    await tap('Save target')
+    await page.getByRole('dialog').waitFor({state:'hidden'})
+    assert.equal(await bar.getAttribute('max'),'15')
+    await tap('Count my workouts')
+    await page.getByText('Your workouts count').waitFor()
+    const runners=goals.get(groups[0].id)
+    assert.equal(runners.joined,true)
+    Object.assign(runners,{total:1,mine:1,editWeek:'2026-12-21'})
+    failGoalRead=true
+    await tap('Refresh posts')
+    await tap('Retry goal')
+    await page.getByText('You added 1').waitFor()
+    await page.setViewportSize({width:320,height:568})
+    await tap('Weekly goal details · Edit goal')
+    await page.getByText(/Next week’s target/).waitFor()
+    await tap('Decrease target')
+    await shot('goal-small')
+    await tap('Save target')
+    await page.getByText('Next week · 14 workouts').waitFor()
+    assert.equal(await bar.getAttribute('max'),'15')
+    await page.setViewportSize({width:390,height:844})
     await tap(/Invite friends/)
     await page.getByText('EDCB1234ABCD').waitFor()
     await shot('invite')
@@ -517,6 +580,25 @@ test('Keep One onboarding in Edge',async t=>{
     await page.getByLabel('Invite code').fill('abcdef123456')
     await tap('Join group')
     await btn(/2 members/).waitFor()
+    await btn('Count my workouts').waitFor()
+    assert.equal(await bar.getAttribute('max'),'6')
+    await tap('Weekly goal details')
+    await page.getByText(/Only the group creator/).waitFor()
+    assert.equal(await target.count(),0)
+    await toggle.tap()
+    await page.getByRole('switch',{checked:true}).waitFor()
+    await toggle.tap()
+    await page.getByRole('switch',{checked:false}).waitFor()
+    await tap('Close')
+    const campus=goals.get(groups[1].id)
+    assert.equal(campus.joined,false)
+    assert.equal(runners.joined,true)
+    await tap('Count my workouts')
+    await page.getByText('Your workouts count').waitFor()
+    Object.assign(campus,{total:4,mine:1,editWeek:'2026-12-21'})
+    await tap('Refresh posts')
+    await page.getByText('2 to go together').waitFor()
+    await shot('weekly-goal')
     await tap('Home')
     await shot('streak-home')
     await tap('Streak and badges')
@@ -548,6 +630,18 @@ test('Keep One onboarding in Edge',async t=>{
     await btn('Love, 1').waitFor()
     assert.equal(posts[0].group_reactions.length,2)
     await shot('group-feed')
+    Object.assign(campus,{total:6,wins:1,lastWin:campus.monday})
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+    await page.getByText('Goal reached!').waitFor()
+    assert.equal(await bar.getAttribute('value'),'6')
+    await shot('goal-won')
+    Object.assign(campus,{monday:'2026-12-21',total:0,mine:0})
+    await tap('Refresh posts')
+    await page.getByText('6 to go together').waitFor()
+    await tap('Weekly goal details')
+    await page.getByText('1 week won').waitFor()
+    await page.getByText('Latest · 14 Dec – 20 Dec').waitFor()
+    await tap('Close')
     await tap('Love, 1')
     await btn('Love, 0').waitFor()
     assert.equal(posts[0].group_reactions.length,1)
@@ -566,7 +660,18 @@ test('Keep One onboarding in Edge',async t=>{
     await tap('Back')
     await tap(/Sunday runners/)
     await page.getByText('What went well today?').waitFor()
+    await page.getByText('Next week · 14 workouts').waitFor()
+    await tap('Weekly goal details · Edit goal')
+    await page.getByText(/Next week’s target/).waitFor()
+    assert.equal(await target.inputValue(),'14')
+    await shot('goal-settings')
+    await tap('Close')
     assert.equal(await page.locator('article').count(),0)
+    await tap('History')
+    await page.locator('.log-row').first().tap()
+    await tap('View group goals')
+    await tap(/Campus crew/)
+    await page.getByText('6 to go together').waitFor()
   })
   await t.test('Coach handles pain locally and supports photos, follow-ups and clearing',async ctx=>{
     const {page,tap,btn,shot}=await newPage(ctx)
