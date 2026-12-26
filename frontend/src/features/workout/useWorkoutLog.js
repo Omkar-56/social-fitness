@@ -1,17 +1,7 @@
-import {useEffect, useRef, useState} from 'react'
-import {supabase} from '../account/Account.jsx'
+import {useEffect,useMemo,useRef,useState} from 'react'
+import {supabase} from '../../lib/supabase'
+import {readStored,writeStored} from '../../lib/storage'
 import {validResult} from '../../../../shared/training'
-
-export function readStored(key) {
-  try {return JSON.parse(localStorage.getItem(key))} catch {return null}
-}
-export function writeStored(key,value) {
-  try {
-    if(value===null)localStorage.removeItem(key)
-    else localStorage.setItem(key,JSON.stringify(value))
-    return true
-  } catch {return false}
-}
 
 function localRecords(prefix) {
   const rows=[]
@@ -137,6 +127,6 @@ export function useWorkoutLog(user) {
     return ()=>{cancelled=true}
   },[owner,refresh])
 
-  const results=[...records].sort((a,b)=>Date.parse(b.finished_at)-Date.parse(a.finished_at))
+  const results=useMemo(()=>[...records].sort((a,b)=>Date.parse(b.finished_at)-Date.parse(a.finished_at)),[records])
   return {results,save,retry,loadFailed,status,owner,guests,importGuests,importing,importError}
 }

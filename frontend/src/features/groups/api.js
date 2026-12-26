@@ -1,4 +1,4 @@
-import {supabase} from '../account/Account.jsx'
+import {supabase} from '../../lib/supabase'
 
 async function checked(query){
   const {data,error}=await query
@@ -17,8 +17,8 @@ export function enterGroup({nickname,name,code}){
 }
 
 export const pageSize=8
-export function feed(groupId,limit){
-  return checked(supabase.from('group_posts').select('id,user_id,created_at,body,badge,photo')
+export function feed(groupId,limit,idsOnly=false){
+  return checked(supabase.from('group_posts').select(idsOnly?'id':'id,user_id,created_at,body,badge,photo')
     .eq('group_id',groupId).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(limit+1))
 }
 export function publish(groupId,post){

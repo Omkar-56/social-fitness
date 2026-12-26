@@ -15,7 +15,7 @@ export function Medal({id,locked=false}){
 export function StreakButton({progress:p,open}){
   return <button className="streak-chip" onClick={open} aria-label="Streak and badges">
     <Flame size={18} fill={p.active?'currentColor':'none'}/>
-    {p.active?p.current?p.current+'d':'Day 1':'Badges'}
+    {p.active?p.current?p.current+'d':'Started':'Badges'}
   </button>
 }
 export function Award({progress,record,open}){
@@ -38,6 +38,7 @@ export function Badges({progress:p,back,share}){
       <div><b>Best <em>{p.best} {p.best===1?'day':'days'}</em></b><b>Days trained <em>{p.days}</em></b></div>
     </div>
     <div className="flex items-center justify-between mt-6"><h2>My badges</h2><small>{count} of {badges.length} earned</small></div>
+    {!!count && <p className="mt-1 text-sm">Tap an earned badge to share with a group.</p>}
     <div className="medals">
       {badges.map(b=><button key={b.id} onClick={()=>select(b)} aria-label={b.name+', '+b.label+(p.earned[b.id]?', earned':', locked')}>
         <Medal id={b.id} locked={!p.earned[b.id]}/><strong>{b.name}</strong><small>{b.label}</small>

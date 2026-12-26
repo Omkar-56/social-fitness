@@ -1,22 +1,6 @@
-import { useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
-import { Button, Sheet } from '../../components/index.jsx'
-import { validPlan } from '../../../../shared/week'
-
-const url=import.meta.env.VITE_SUPABASE_URL
-const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const supabase=url && key ? createClient(url,key) : null
-
-export async function getPlan(user){
-  const {data,error}=await supabase.from('weekly_plans').select('plan').eq('user_id',user.id).maybeSingle()
-  if(error) throw error
-  if(data && !validPlan(data.plan)) throw Error('Unsupported plan')
-  return data?.plan
-}
-export async function storePlan(user,plan){
-  const {error}=await supabase.from('weekly_plans').upsert({user_id:user.id,plan}).select('user_id').single()
-  if(error) throw error
-}
+import {useState} from 'react'
+import {Button,Sheet} from '../../components/index.jsx'
+import {supabase} from '../../lib/supabase'
 
 export function Account({initialMode,close,user,hasPlan,signOut,newWeek}){
   const [mode,setMode]=useState(initialMode)

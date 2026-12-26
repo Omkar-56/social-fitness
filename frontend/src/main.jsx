@@ -3,8 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import '@fontsource-variable/manrope'
 import '@fontsource/anton/latin-400.css'
 import './style.css'
-import { Welcome, Wizard, Button, Logo } from './components/index.jsx'
-import { Account, supabase, getPlan, storePlan } from './features/account/Account.jsx'
+import {Welcome,Wizard} from './features/plan/Onboarding'
+import {Button,Logo} from './components/index.jsx'
+import {supabase} from './lib/supabase'
+import {getPlan,storePlan,requestPlan} from './features/plan/api'
+import {Account} from './features/account/Account.jsx'
 import { Editor, Plan } from './features/plan/Plan.jsx'
 import { initial, localDate, validPlan } from '../../shared/week'
 
@@ -106,12 +109,7 @@ function App(){
     setBusy(true)
     setError('')
     try {
-      const res=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({preferences:p,start:modal==='edit'?currentWeek(plan,localDate()).start:start}),
-        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
-      if(!res.ok) throw Error()
-      const next=await res.json()
-      if(!validPlan(next)) throw Error()
+      const next=await requestPlan(p,modal==='edit'?currentWeek(plan,localDate()).start:start,controller.signal)
       if(controller.signal.aborted)return
       if(modal==='edit' && !original) setOriginal({plan,view})
       setPlan(next)
@@ -166,7 +164,7 @@ function App(){
     {view==='quiz' && <Wizard key={step} step={step} value={answers} start={start}
       onChange={setAnswers} onNext={()=>step===2?generate(answers):setStep(step+1)}
       onBack={previous} busy={busy} error={error}/>}
-    {(view==='preview'||view==='saved') && <Plan key={view} plan={plan}
+    {(view==='preview'||view==='saved') && <Plan key={view+(user?.id||'guest')} plan={plan}
       initialTab={user&&returnToGroups?'groups':'home'}
       openGroupAccount={mode=>{setReturnToGroups(true);setModal(mode)}} accepted={view==='saved'} revised={!!original}
       onBack={()=>{if(!busy)view==='saved'?begin(plan.preferences):previous()}} onAccount={()=>setModal(user?'account':'signup')}

@@ -37,7 +37,7 @@
   .dashboard .streak-chip{font-size:.72rem;padding:0 7px}
 }
 @media(max-width:330px){
-  .dashboard .streak-chip{width:45px;flex-direction:column;gap:0;font-size:.61rem}
+  .dashboard .streak-chip{width:49px;flex-direction:column;gap:0;font-size:.61rem}
   .dashboard .streak-chip svg{height:15px}
 }
 @media(max-height:870px){

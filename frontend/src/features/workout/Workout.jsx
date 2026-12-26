@@ -6,7 +6,7 @@ import {
 import {format, equipment, moves, localDate} from '../../../../shared/week'
 import {clock, advance, skip, startRun, validRun, summarize, stats} from '../../../../shared/training'
 import {Button, Sheet} from '../../components/index.jsx'
-import {readStored, writeStored} from './useWorkoutLog.js'
+import {readStored, writeStored} from '../../lib/storage'
 import {runKey} from '../../../../shared/schedule'
 import {Guide,videoLibrary} from './Guide.jsx'
 import {Award,StreakButton} from '../progress/Badges'

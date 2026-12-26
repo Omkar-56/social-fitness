@@ -17,9 +17,20 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
   const revision=useRef(0)
   const members=group.group_members
   const nickname=id=>members.find(m=>m.user_id===id)?.nickname||'Group member'
-  async function refresh(){
+  const visible=useRef([])
+  visible.current=posts||[]
+  async function refresh(checkOnly=false){
     const index=++revision.current
     try{
+      if(checkOnly){
+        // Posts are immutable. Avoid downloading private photos again on every poll.
+        const ids=await feed(group.id,limit,true)
+        if(index!==revision.current)return
+        if(ids.length===visible.current.length&&ids.every((r,i)=>r.id===visible.current[i].id)){
+          setError('')
+          return
+        }
+      }
       const updated=await feed(group.id,limit)
       if(index!==revision.current)return
       setPosts(updated)
@@ -28,7 +39,7 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
   }
   useEffect(()=>{
     refresh()
-    const update=()=>{if(!document.hidden){refresh();refreshMembers()}}
+    const update=()=>{if(!document.hidden){refresh(true);refreshMembers()}}
     const timer=setInterval(update,30000)
     window.addEventListener('focus',update)
     return ()=>{revision.current++;clearInterval(timer);window.removeEventListener('focus',update)}
