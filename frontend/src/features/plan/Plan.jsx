@@ -64,6 +64,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   const [tab,setTab]=useState(initialTab||'home')
   const [share,setShare]=useState(null)
   const [chat,setChat]=useState([])
+  const [sharing,setSharing]=useState({include:true,includeLog:false})
   const [showBadges,setShowBadges]=useState(false)
   const log=useWorkoutLog(account)
   const today=useToday()
@@ -86,7 +87,8 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   },[page,tab,showBadges])
   if(showBadges)return <Badges progress={progress} back={()=>setShowBadges(false)}
     share={id=>{go('groups');setShare(id)}}/>
-  if(accepted && tab==='coach')return <Coach messages={chat} setMessages={setChat} preferences={p}>
+  if(accepted && tab==='coach')return <Coach messages={chat} setMessages={setChat} preferences={p}
+    schedule={schedule} results={log.results} today={today} sharing={sharing} setSharing={setSharing}>
     <Navigation tab={tab} go={go}/>
   </Coach>
   if(accepted && tab==='groups')return <Groups owner={log.owner} account={openGroupAccount}

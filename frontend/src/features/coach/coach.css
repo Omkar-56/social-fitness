@@ -54,6 +54,14 @@
 .meal b{display:block;font:400 1.7rem/1.3 Anton,sans-serif;color:var(--color-lime)}
 .meal small{font-size:.76rem}
 .meal p{font-size:.88rem;margin-bottom:6px}
+.coach-session{margin:14px 0;padding:16px;border:1px solid #464d38;border-radius:18px;background:#24291e}
+.coach-session h3{color:var(--color-lime);margin-bottom:12px}
+.coach-session>p{font-weight:750;margin-top:8px}
+.coach-session small{display:block;margin-top:4px;font-size:.78rem}
+.coach-session ol{margin:12px 0;border-top:1px solid #43493a}
+.coach-session li{border-bottom:1px solid #43493a}
+.coach-session summary{cursor:pointer;padding:12px 0;font-size:.93rem;font-weight:700}
+.coach-session details p{font-size:.88rem}
 @media(max-width:400px){.app-nav button{font-size:.65rem}.app-nav{gap:1px}}
 @media(max-width:350px){.app-nav button{font-size:.59rem}.chat-options button,.chat-options small{font-size:.62rem}.analyze{padding:14px 11px}.analyze small{font-size:.7rem}}
 @media(max-height:760px){.chat-start{padding:9px 0}.coach-title{padding:8px 0 15px}.coach-title .display{font-size:2.15rem}.coach-title p{font-size:.84rem;margin-top:5px}.starter{min-height:47px}.analyze{padding-block:11px}.coach-top{padding-bottom:9px}.chat-options button{min-height:36px}.coach .app-nav{margin-top:0}}
