@@ -137,3 +137,5 @@
   .training-start {position:static}
   .training-overview .movement summary {min-height:42px}
 }
+.demo-link{display:inline-flex;align-items:center;gap:6px;color:var(--color-lime);min-height:44px;font-weight:700;font-size:.86rem}
+.demo-link svg{flex-shrink:0}

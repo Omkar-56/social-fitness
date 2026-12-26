@@ -4,6 +4,17 @@ import {rankCircuits} from '../backend/src/planning/gemini.js'
 import { buildPlan } from '../backend/src/planning/planner.js'
 import { validPlan,validPreferences,goals,initial,weekDates,localDate,moves,format,why,weekTotal } from '../shared/week.js'
 import {makeWorkout} from '../shared/training.js'
+import {demos} from '../shared/demos.js'
+
+test('every exercise and both bookends link to an approved instructional source',()=>{
+  for(const id of [...Object.keys(moves),'warm','cool']){
+    const url=new URL(demos[id].url)
+    assert.equal(url.protocol,'https:')
+    assert.ok(['www.youtube.com','www.nhs.uk','www.torbayandsouthdevon.nhs.uk',
+      'www.hingehealth.com','www.mayoclinic.org','sworkit.com'].includes(url.hostname))
+    if(url.hostname==='www.youtube.com')assert.match(url.searchParams.get('v'),/^[\w-]{11}$/)
+  }
+})
 
 const start='2026-12-30'
 

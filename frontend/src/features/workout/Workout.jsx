@@ -8,7 +8,7 @@ import {clock, advance, skip, startRun, validRun, summarize, stats} from '../../
 import {Button, Sheet} from '../../components/index.jsx'
 import {readStored, writeStored} from '../../lib/storage'
 import {runKey} from '../../../../shared/schedule'
-import {Guide,videoLibrary} from './Guide.jsx'
+import {Guide} from './Guide.jsx'
 import {Award,StreakButton} from '../progress/Badges'
 import './workout.css'
 
@@ -57,7 +57,7 @@ function Overview({workout,log,back,begin,empty}){
     </div>
     <footer className="training-start">
       {empty?<p role="status">No active time to save. Try another round when you’re ready.</p>:
-        resume ? <p>Paused during {blocks[draft.index].name.toLowerCase()}</p> : <p>Tap a move for steps or <a href={videoLibrary} target="_blank" rel="noreferrer">see NHS videos ↗</a></p>}
+        resume ? <p>Paused during {blocks[draft.index].name.toLowerCase()}</p> : <p>Tap a move for steps and a demo.</p>}
       <Button icon={Play} onClick={()=>begin(resume?draft:startRun(workout))}>
         {resume?'Resume workout':today?'Start workout':'Do this workout now'}
       </Button>

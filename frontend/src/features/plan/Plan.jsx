@@ -4,6 +4,7 @@ import { weekDates, moves, format, why, equipment, weekTotal, minutesOn } from '
 import {Questions} from './Onboarding'
 import { Sheet, Button, Back } from '../../components/index.jsx'
 import { Workout, Result, LogList } from '../workout/Workout.jsx'
+import {Demo} from '../workout/Guide.jsx'
 import { startRun } from '../../../../shared/training'
 import { scheduleFor, runKey } from '../../../../shared/schedule'
 import {readStored} from '../../lib/storage'
@@ -46,7 +47,7 @@ function Detail({session,minutes,onClose}) {
       <ol className="my-4">
         {session.moves.map((id,index)=><li key={id} className="flex gap-3 py-3 border-t border-white/10">
           <span className="font-bold text-lime text-sm">0{index+1}</span>
-          <div><h4 className="font-bold">{moves[id][0]}</h4><p>{moves[id][1]}</p></div>
+          <div><h4 className="font-bold">{moves[id][0]}</h4><p>{moves[id][1]}</p><Demo id={id}/></div>
         </li>)}
       </ol>
       <h3>Cool down · {cool} min</h3>

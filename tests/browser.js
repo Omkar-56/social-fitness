@@ -317,7 +317,7 @@ test('Keep One onboarding in Edge',async t=>{
     await shot('desktop-overview')
     await page.locator('summary').first().tap()
     await page.getByText(/walk slowly/i).waitFor()
-    const link=await page.getByRole('link',{name:'NHS exercise videos'}).getAttribute('href')
+    const link=await page.getByRole('link',{name:/Watch · NHS warm-up/}).getAttribute('href')
     assert.ok(link.startsWith('https://www.nhs.uk/'))
     await tap('Start workout')
     await tap('Interval sound')

@@ -1,4 +1,5 @@
 import {ExternalLink} from 'lucide-react'
+import {demos} from '../../../../shared/demos'
 import {moves} from '../../../../shared/week'
 
 const help={
@@ -39,22 +40,20 @@ const help={
   rotate:['Stand with elbows bent to a right angle and forearms pointing forward.', 'Keep your elbows against your sides. Rotate your forearms out a short way and return with control.']
 }
 
-const nhs='https://www.nhs.uk/live-well/exercise/'
-export const videoLibrary=nhs+'strength-and-flex-exercise-plan-how-to-videos/'
-const sources=[
-  [['warm','push','sit'],videoLibrary,'NHS exercise videos'],
-  [['march','heels','circle'],nhs+'how-to-warm-up-before-exercising/','NHS warm-up demos'],
-  [['raise','db'],nhs+'strength-exercises/','NHS illustrated guide'],
-  [['bend'],nhs+'flexibility-exercises/','NHS illustrated guide'],
-  [['cool'],nhs+'how-to-stretch-after-exercising/','NHS cool-down guide']
-]
+export function Demo({id}){
+  const demo=demos[id]
+  if(!Object.hasOwn(demos,id))return null
+  return <a className="demo-link" href={demo.url} target="_blank" rel="noreferrer">
+    Watch · {demo.label}<ExternalLink size={15} aria-hidden="true"/>
+  </a>
+}
+
 export function Guide({id,cue}){
   const steps=help[id]
-  const source=sources.find(([ids])=>ids.includes(id))
   return <div className="move-guide">
     <p><strong>Get ready. </strong>{steps[0]}</p>
     <p><strong>Move. </strong>{cue||moves[id][1]}</p>
     <p><strong>Try this. </strong>{steps[1]}</p>
-    {source && <a href={source[1]} target="_blank" rel="noreferrer">{source[2]} <ExternalLink size={15}/></a>}
+    <Demo id={id}/>
   </div>
 }
