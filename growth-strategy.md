@@ -11,9 +11,12 @@ Test one promise with students who want to begin exercising but have an irregula
 | Training | Give each participant one unfamiliar movement to look up. | Can they find instructions and resume without losing time? |
 | Return | Keep reminders off until the student selects days and a time. Ask about the next session after a week. | Check the second workout, how the rest day felt and whether the reminder was welcome. |
 | Referral | Have two consenting testers create a group, exchange an invite code and preview a win. | Check whether they understand who can join, what is shared and how to delete a post. |
+| Shared goal | Let friends choose a realistic target for the week and decide individually whether to count workouts. Let them train on different days. | Can they explain the total and pause participation? Ask whether they came back to help and how it felt when a friend was busy. |
 | Encouragement | Let a friend react to a shared win, change the reaction and undo it. | Ask whether the reaction feels supportive and whether either person feels expected to post or reply. |
 
 The primary pilot measure is the share of first-session finishers who complete another session within seven days. Track partial workouts separately. Ask returning students whether the shorter option helped. Use voluntary follow-ups and do not require screenshots of personal results. No acquisition or retention numbers have been collected.
+
+For the group pilot, show a five-minute and a twenty-minute session moving the same bar by one each. Ask consenting groups whether at least two friends contributed in week one and whether they chose to try again in week two. Check for pressure to share or perform. These are pilot questions. The app does not track individual referrals or expose a contribution leaderboard.
 
 ---
 

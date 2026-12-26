@@ -18,11 +18,16 @@ A beginner who can spare ten minutes on Wednesday and five on Friday gets differ
 | A video for every move | The same instructions are available from the preview, timer and Coach. | Ask how to do a band pull-apart and follow the named source. |
 | Checked session totals | A suggestion in chat fits the same time limit as the timer. | Ask for a 15-minute session. The two-minute warm-up, 12-minute main set and one-minute cool-down add up to 15. |
 | Weekly checks and private history | Partial sessions are saved without pretending the person finished every set. | Save early, complete the session later and confirm a single check. |
+| One weekly goal per private group | Friends can encourage one another across different schedules without posting or comparing ranks. | Set a goal of two, opt in on two accounts and finish one session each. Check the team trophy, then repeat a session and verify the count stays at two. |
 | A lighter return and optional reminders | A busy week creates no catch-up queue. Students control when to hear from the app. | Return after a week away. Confirm the five-minute restart. Test enabling and disabling reminders. |
 
 The seven-day schedule repeats from its start date. A session with all sets completed or at least 60 seconds of active time resets the return timer. After seven days without that activity the next workout switches to walking, shoulder rolls and side toe taps. Seven days between regular once-weekly sessions is expected. A saved timer always takes priority.
 
 ## Scope
+
+**Group weekly goal.** The starting suggestion is three sessions per member, matching the onboarding default. Before the first contribution, the suggestion follows membership unless the creator sets a target. A saved or started goal repeats each week. Once progress begins, the creator can change the following week’s target. This keeps a win from disappearing if more friends join.
+
+Anyone in the group can view progress and opt in separately. A full workout adds one to every enabled group when synced. Repeats of a scheduled date count once. This gives short routines equal weight. The group follows Monday through Sunday in India so friends with different plan start dates have a common deadline. Each week starts from zero. Earlier trophies stay visible. The app shows the shared total and the viewer’s own count without a ranking. Two friends can infer each other’s count from those numbers, so each member decides whether to opt in.
 
 **Consistency and recognition.** Completion is measured by the actual training date. A gap of up to seven days between completed workouts keeps a streak active. A longer gap resets its current length while preserving the personal best and all awards. Month and year badges use calendar anniversaries, including short months. Sixty seconds of activity may prevent a lighter restart, but only a full set of exercises extends the streak.
 

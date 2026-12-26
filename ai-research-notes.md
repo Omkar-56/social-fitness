@@ -17,7 +17,13 @@
 
 The owner requested time-based badges, groups for friends, optional personal wins, Gemini and separate frontend and backend folders. Codex implemented those flows and wrote account-isolation checks. A seven-day gap is allowed to fit once-a-week routines. Badge dates follow actual completed workouts, and the database checks the synced log before accepting a badge post. A photo is resized in the browser and shared only after preview.
 
-The [Gemini adapter](backend/src/planning/gemini.js) requests structured scores in one call per plan. The local environment had no Gemini credential. Tests used a simulated response and verified the preset path. No live model result is claimed.
+The [Gemini adapter](backend/src/planning/gemini.js) requests structured scores in one call per plan. The initial tests used simulations and a preset because the credential was unavailable at that stage. The [later live checks](docs/gemini-checks.md) document personalization, Coach and meal analysis after setup.
+
+## Shared weekly goal
+
+The owner asked for a weekly group goal with tests and documentation. Codex implemented an opt-in card, a creator-controlled target and a group trophy. PostgreSQL counts completed results on sync. Gemini receives no group data for this feature. The first contribution locks the target so a late change cannot undo a win.
+
+An Edge run on a 320 × 568 viewport showed that saving required scrolling. Shorter instructions and tighter spacing brought the button into view. Simulated account tests covered editing, pausing, retrying a failed change and seeing a trophy after a friend finished. A [separate transaction](backend/supabase/check-weekly-goals.sql) on Keep One’s Supabase database used three temporary identities to verify member access, counting, duplicate prevention, awards and weekly rollover. All test records were rolled back.
 
 ## What was checked
 
