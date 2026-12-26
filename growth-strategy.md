@@ -11,6 +11,7 @@ Test one promise with students who want to begin exercising but have an irregula
 | Training | Give each participant one unfamiliar movement to look up. | Can they find instructions and resume without losing time? |
 | Return | Keep reminders off until the student selects days and a time. Ask about the next session after a week. | Check the second workout, how the rest day felt and whether the reminder was welcome. |
 | Referral | Have two consenting testers create a group, exchange an invite code and preview a win. | Check whether they understand who can join, what is shared and how to delete a post. |
+| Encouragement | Let a friend react to a shared win, change the reaction and undo it. | Ask whether the reaction feels supportive and whether either person feels expected to post or reply. |
 
 The primary pilot measure is the share of first-session finishers who complete another session within seven days. Track partial workouts separately. Ask returning students whether the shorter option helped. Use voluntary follow-ups and do not require screenshots of personal results. No acquisition or retention numbers have been collected.
 

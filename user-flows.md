@@ -18,7 +18,7 @@ A skipped day leaves the next workout in place. The progress strip opens **My we
 
 ## During training
 
-- Expand a movement under **View exercises** to see steps. During the timer, [How to do it](docs/guide.png) pauses the clock. **Resume workout** returns to the same interval.
+- Tap **Watch** beside a movement in the plan preview or expand a movement under **View exercises**. During the timer, [How to do it](docs/guide.png) pauses the clock. Open the video in a new tab, then return and choose **Resume workout** to continue the same interval.
 - Use **Pause → Finish early** or the exit button. **Save for later** keeps the timer, **Save and finish** logs a partial result and **Discard workout** clears the attempt. Saving a result requires at least one second of activity.
 - Completing a workout opens the [result](docs/result.png). An optional effort rating updates the same record. History uses the day the user trained. Progress uses the scheduled date.
 
@@ -28,11 +28,14 @@ A skipped day leaves the next workout in place. The progress strip opens **My we
 - [Groups](docs/groups.png) → create → add a group name and nickname → **Invite friends** → copy the 12-character code. Send it privately.
 - Groups → join → enter a code and nickname. An invalid code keeps the form editable. Joining gives access to earlier posts.
 - An earned badge → **Share with a group** → choose a group. Alternatively open a group → **Share a win**. Write a message, attach a photo or select an earned badge. The [preview](docs/preview-win.png) names the group. Edit or confirm. Closing leaves the win unpublished.
-- In the [feed](docs/group-feed.png), tap the bin on your own post and confirm to remove the post and its photo. Workout records stay intact.
+- In the [feed](docs/group-feed.png), choose **Cheer**, **Love** or **Strong**. The selected button highlights and the count changes. Pick another to switch, or tap it again to undo. If saving fails, check the refreshed count before retrying.
+- Tap the bin on your own post and confirm to remove the post, photo and reactions. Workout records stay intact.
 
 ## Coach
 
-**Coach → Ask Astra** opens an empty conversation. Choose a suggested question, edit it and send, or type a custom one. The information button explains setup and data use. **Use plan & context** controls whether the next question includes preferences and recent exchanges.
+**Coach → Ask Astra** opens an empty conversation. **Plan my workout → Send** shows a timed suggestion. Tap any move for steps and a demo. Ask a form question such as “How do I do a band pull-apart?” for a [video suggestion](docs/coach-demo.png).
+
+**Use plan & context** includes the plan, scheduled exercises and recent exchanges. **Recent workouts** is off initially. Enable it to ask about the last three results, then turn it off to stop sharing them. Changing the settings resets the context for subsequent replies. The information button explains data use.
 
 **Check a meal photo → choose an image → review → send.** A photo can be removed before sending. If the model can interpret the food, review calorie and protein ranges and provide a portion correction in a follow-up. The original photo stays on the device. Only the compressed preview goes to the server. Clear chat removes the local conversation.
 

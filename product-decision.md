@@ -15,6 +15,8 @@ A beginner who can spare ten minutes on Wednesday and five on Friday gets differ
 | Guest onboarding with editable daily totals | Someone with an uneven week can make a realistic commitment. | Set 5, 10 and 20 minutes, then check the 35-minute preview. |
 | One action on Home | Beginners can go straight to training. A rest day shows exactly when to come back. | Save a plan, pause a workout, then reopen Home. |
 | Guided timer with optional help | A beginner can stop the clock to learn an unfamiliar move. | Open a guide, read the steps, then resume at the same second. |
+| A video for every move | The same instructions are available from the preview, timer and Coach. | Ask how to do a band pull-apart and follow the named source. |
+| Checked session totals | A suggestion in chat fits the same time limit as the timer. | Ask for a 15-minute session. The two-minute warm-up, 12-minute main set and one-minute cool-down add up to 15. |
 | Weekly checks and private history | Partial sessions are saved without pretending the person finished every set. | Save early, complete the session later and confirm a single check. |
 | A lighter return and optional reminders | A busy week creates no catch-up queue. Students control when to hear from the app. | Return after a week away. Confirm the five-minute restart. Test enabling and disabling reminders. |
 
@@ -26,9 +28,11 @@ The seven-day schedule repeats from its start date. A session with all sets comp
 
 **My Wins in private groups.** Each signed-in user can create or join a group. Members can share a synced badge, text, a resized progress photo or all three. The preview names the audience. The user must explicitly publish. Only members see posts. Anyone with the code can join and read older posts. The author can remove a post without losing its badge. The original two-person exchange remains a design experiment.
 
-**Ask Astra.** The coach helps beginners ask about exercises and everyday meals. The person can attach a food photo and clarify portion sizes. Ranges and assumptions help communicate uncertainty. The app handles common symptom phrases with local general guidance and directs users to professional care. It does not create an injury rehabilitation plan.
+**React to wins.** Each member can choose one supportive reaction per post, switch it or undo it. Only members can read reactions. The post and its reactions disappear together. Reactions do not affect streaks or badges.
 
-**AI selection.** A server-side Gemini call ranks preset routines using the goal, equipment and daily budgets. The fallback keeps onboarding available when AI is offline. Account details, friend posts and photos stay outside the request. See the [research](fitness-product-research.md) and [concept comparison](concept-comparison.md) for the earlier direction.
+**Ask Astra.** Plan context gives Coach scheduled moves and time budgets. An optional control adds up to three recent results. Coach can suggest a session without changing the plan. The app calculates timing and resolves exercise IDs to reviewed links. Meal estimates show ranges and portion assumptions, including fractional grams for small servings. Common symptom phrases trigger local safety guidance. Coach does not diagnose injuries.
+
+**AI selection.** Gemini ranks 24 routines using the goal, equipment and daily budgets. Keep One chooses from 34 guided moves. A preset keeps onboarding available when Gemini is offline. Account details, friend posts and photos stay outside planning requests. See the [live checks](docs/gemini-checks.md), [research](fitness-product-research.md) and [concept comparison](concept-comparison.md).
 
 ---
 
