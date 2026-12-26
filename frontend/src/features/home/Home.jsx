@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react'
-import {ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, House, Play, UserRound} from 'lucide-react'
+import {ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, House, Play, UserRound, UsersRound} from 'lucide-react'
 import {equipment, localDate, moves, weekDates} from '../../../../shared/week'
 import {Logo, Button} from '../../components/index.jsx'
+import {StreakButton} from '../progress/Badges'
 import './home.css'
 
 export function useToday(){
@@ -22,7 +23,7 @@ export function useToday(){
 
 export function Navigation({tab,go}){
   return <nav className="app-nav" aria-label="Main">
-    {[[House,'Home','home'],[CalendarDays,'My week','week'],[History,'History','history']].map(([Icon,label,key])=>
+    {[[House,'Home','home'],[CalendarDays,'My week','week'],[History,'History','history'],[UsersRound,'Groups','groups']].map(([Icon,label,key])=>
       <button key={key} aria-current={tab===key?'page':undefined} onClick={()=>go(key)}><Icon size={17}/>{label}</button>)}
   </nav>
 }
@@ -31,7 +32,7 @@ function shortDate(date){
   return date.toLocaleDateString('en-GB',{weekday:'long',month:'short',day:'numeric'})
 }
 
-export function Home({today,schedule,open,viewResult,go,account,onAccount,reminders,log,error}){
+export function Home({today,schedule,open,viewResult,go,account,onAccount,progress,badges,reminders,log,error}){
   const {week,current,next,completed,slots}=schedule
   const dates=weekDates(week.start)
   const rest=!current
@@ -49,6 +50,7 @@ export function Home({today,schedule,open,viewResult,go,account,onAccount,remind
     <header>
       <Logo/>
       <div className="flex gap-2">
+        <StreakButton progress={progress} open={badges}/>
         {reminders}
         <button className="round" aria-label={account?'Account':'Guest'} onClick={onAccount}><UserRound size={20}/></button>
       </div>

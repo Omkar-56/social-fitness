@@ -9,6 +9,7 @@ import {Button, Sheet} from '../../components/index.jsx'
 import {readStored, writeStored} from './useWorkoutLog.js'
 import {runKey} from '../../../../shared/schedule'
 import {Guide,videoLibrary} from './Guide.jsx'
+import {Award,StreakButton} from '../progress/Badges'
 import './workout.css'
 
 const prettyDate=day=>new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
@@ -256,7 +257,7 @@ function Status({record,log}){
   </div>
 }
 
-export function Result({record,log,close,back,again}){
+export function Result({record,log,close,back,again,progress,badges}){
   const {rounds,total,completed,full}=stats(record)
   return <main className="view padded results">
     <Heading back={back||close} label={back?'Back to history':'Back'}>Workout result</Heading>
@@ -279,6 +280,7 @@ export function Result({record,log,close,back,again}){
           <b>{seconds?clock(seconds):'Skipped'}</b>
         </div>)}
     </div>
+    {full&&<Award progress={progress} record={record} open={badges}/>}
     <div className="effort" role="group" aria-label="How did it feel?">
       <h2>How did it feel? <small>Optional</small></h2>
       <div>{[['easy','Too easy'],['right','Just right'],['hard','Too hard']].map(([key,label])=>
@@ -292,9 +294,9 @@ export function Result({record,log,close,back,again}){
   </main>
 }
 
-export function LogList({log,back,open,children}){
+export function LogList({log,back,open,children,progress,badges}){
   return <main className="view padded log-view">
-    <Heading back={back}>Workout history</Heading>
+    <Heading back={back} right={<StreakButton progress={progress} open={badges}/>}>Workout history</Heading>
     <h1 className="display">Your sessions<span className="text-lime">.</span></h1>
     {log.guests.length>0 && <div className="import-guests">
       <h2>{log.guests.length} guest {log.guests.length===1?'workout':'workouts'} on this device</h2>

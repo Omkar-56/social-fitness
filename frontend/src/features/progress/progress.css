@@ -1,0 +1,49 @@
+.streak-chip,.next-award,.award{display:flex;align-items:center;gap:6px;font-weight:800}
+.streak-chip{font-size:.8rem;justify-content:center;border-radius:24px;padding:0 12px;color:var(--color-lime);background:#2a3020}
+.streak-stat{position:relative;isolation:isolate;overflow:hidden;background:var(--color-lime);color:var(--ink);padding:21px 20px 17px;border-radius:22px;margin-top:21px}
+.streak-stat::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 124% 10%,transparent 0 10px,#20240e21 10px 11px,transparent 11px 15px);mask-image:linear-gradient(110deg,transparent 46%,black 85%)}
+.streak-stat .display{font-size:clamp(2.6rem,11vw,3.35rem);margin:9px 0}
+.streak-stat .display span{color:#fefff9}
+.streak-stat p{color:#273110;max-width:93%;font-weight:650;font-size:.9rem}
+.streak-stat .day-stamp{font-size:.74rem;font-weight:850}
+.streak-stat div{border-top:1px solid #2226;margin-top:17px;padding-top:13px;display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
+.streak-stat em{font-weight:850;font-style:normal;margin-left:4px}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.medals button{display:flex;flex-direction:column;align-items:center;padding:14px 0 10px;border:1px solid #373934;border-radius:17px;background:#212320;font-size:.8rem}
+.medals button:hover{border-color:var(--color-lime)}
+.medals strong{margin:11px 0 2px;font-weight:800}
+.medals small{font-size:.73rem}
+.medal{--tint:#c3ef45;position:relative;display:grid;place-items:center;width:65px;height:65px;background:var(--tint);border-radius:50%;border:2px solid var(--tint);box-shadow:inset 0 0 0 4px #1b1e17,inset 0 0 0 7px var(--tint),inset 0 0 0 8px #202520a1;color:#171817;flex-shrink:0}
+.medal-week{--tint:#ffa269}.medal-month{--tint:#c4adff}.medal-quarter{--tint:#86deef}.medal-half{--tint:#f6a4c5}.medal-year{--tint:#ffd96e}
+.medal.locked{background:#2e312c;color:#90948b;box-shadow:inset 0 0 0 4px #212320,inset 0 0 0 5px #565a50;border-color:#52554d}
+.medal.locked i{position:absolute;display:grid;place-items:center;background:#191a17;border-radius:50%;height:23px;width:23px;bottom:-1px;right:-3px;color:#d7d9d0;border:1px solid #484b44}
+.medal-detail{display:grid;justify-items:center;text-align:center;gap:10px;margin:30px 0}
+.medal-detail .medal{transform:scale(1.35);margin:12px 0 18px}
+.streak-note{font-size:.84rem}
+.next-award{color:var(--color-lime);margin-top:7px;font-size:.9rem}
+.award{border-radius:17px;border:1px solid #414733;background:#272c21;gap:12px;text-align:left;justify-content:space-between;padding:12px 14px;margin:12px 0;width:100%}
+.award span:nth-child(2){flex:1}
+.award .medal{width:46px;height:46px}
+.award .medal svg{width:21px}
+.award small{display:block;color:var(--color-lime);font-size:.76rem;margin-bottom:2px}
+@media(max-width:355px){.streak-chip{padding:0 8px;font-size:.73rem;gap:3px}.medals{gap:5px}.medals button{font-size:.72rem}.streak-stat div{font-size:.77rem}}
+.streak-chip{white-space:nowrap}
+.log-view .workout-head{grid-template-columns:44px 1fr auto}
+.dashboard header>div:first-child{white-space:nowrap}
+@media(max-width:380px){
+  .dashboard header>div:last-child{gap:4px}
+  .dashboard header>div:first-child{font-size:1.12rem;gap:4px}
+  .dashboard header>div:first-child svg{width:24px}
+  .dashboard .streak-chip{font-size:.72rem;padding:0 7px}
+}
+@media(max-width:330px){
+  .dashboard .streak-chip{width:45px;flex-direction:column;gap:0;font-size:.61rem}
+  .dashboard .streak-chip svg{height:15px}
+}
+@media(max-height:870px){
+  .results:has(.award) .victory{margin:14px 0}
+  .results:has(.award) .result-icon{height:44px;width:44px;margin-bottom:10px}
+  .results:has(.award) .set-list{margin:8px 0}
+  .results:has(.award) .award{margin:6px 0;padding:8px 12px}
+  .results:has(.award) .totals{padding-block:14px}
+}

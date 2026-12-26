@@ -35,6 +35,7 @@ function App(){
   const request=useRef()
   const identity=useRef(null)
   const main=useRef()
+  const [returnToGroups,setReturnToGroups]=useState(false)
 
   function cancel(){
     request.current?.abort()
@@ -67,6 +68,7 @@ function App(){
     setUser(next)
     const local=guestPlan()
     if(!next){
+      setReturnToGroups(false)
       setSaved(local);setPlan(local);setView(local?'saved':'welcome')
       return
     }
@@ -93,6 +95,7 @@ function App(){
     return ()=>data.subscription.unsubscribe()
   },[])
   useEffect(()=>{
+    if(view==='saved'&&user)setReturnToGroups(false)
     main.current.scrollTo(0,0)
     window.scrollTo(0,0)
     main.current.focus({preventScroll:true})
@@ -163,7 +166,9 @@ function App(){
     {view==='quiz' && <Wizard key={step} step={step} value={answers} start={start}
       onChange={setAnswers} onNext={()=>step===2?generate(answers):setStep(step+1)}
       onBack={previous} busy={busy} error={error}/>}
-    {(view==='preview'||view==='saved') && <Plan key={view} plan={plan} accepted={view==='saved'} revised={!!original}
+    {(view==='preview'||view==='saved') && <Plan key={view} plan={plan}
+      initialTab={user&&returnToGroups?'groups':'home'}
+      openGroupAccount={mode=>{setReturnToGroups(true);setModal(mode)}} accepted={view==='saved'} revised={!!original}
       onBack={()=>{if(!busy)view==='saved'?begin(plan.preferences):previous()}} onAccount={()=>setModal(user?'account':'signup')}
       onAdjust={()=>{if(!busy){setModal('edit');setError('')}}} onRevert={revert}
       onSave={accept} busy={busy} account={user} error={modal?null:error} persistent={persistent}/>}
@@ -177,7 +182,7 @@ function App(){
       {error && <p role="alert">{error}</p>}
     </main>}
     {modal==='edit' && <Editor value={plan.preferences} start={currentWeek(plan,localDate()).start} onBuild={generate} onClose={cancel} busy={busy} error={error}/>}
-    {modal && modal!=='edit' && <Account initialMode={modal} close={cancel} user={user} hasPlan={!!saved}
+    {modal && modal!=='edit' && <Account initialMode={modal} close={()=>{setReturnToGroups(false);cancel()}} user={user} hasPlan={!!saved}
        signOut={signOut} newWeek={()=>begin(saved?.preferences)}/>}
   </div>
 }

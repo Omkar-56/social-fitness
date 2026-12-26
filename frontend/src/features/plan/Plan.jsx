@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, SlidersHorizontal, Check, ChevronRight, Clock3, Sparkles, UserRound, ArrowUpRight, CircleCheck } from 'lucide-react'
 import { weekDates, moves, format, why, equipment, weekTotal, minutesOn } from '../../../../shared/week'
 import { Sheet, Questions, Button, Back } from '../../components/index.jsx'
@@ -8,6 +8,10 @@ import { scheduleFor, runKey } from '../../../../shared/schedule'
 import { useWorkoutLog, readStored } from '../workout/useWorkoutLog.js'
 import { Home, Navigation, useToday } from '../home/Home.jsx'
 import { Reminders } from '../home/Reminders.jsx'
+
+import {progressFor} from '../../../../shared/progress'
+import {Badges} from '../progress/Badges'
+import {Groups} from '../groups/Groups'
 
 export function Editor({value,start,onBuild,onClose,error,busy}){
   const [p,set]=useState(value)
@@ -50,12 +54,15 @@ function Detail({session,minutes,onClose}) {
   </Sheet>
 }
 
-export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRevert,onAccount,busy,error,persistent}){
+export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRevert,onAccount,openGroupAccount,initialTab,busy,error,persistent}){
   const [detail,setDetail]=useState(null)
   const [page,setPage]=useState(null)
-  const [tab,setTab]=useState('home')
+  const [tab,setTab]=useState(initialTab||'home')
+  const [share,setShare]=useState(null)
+  const [showBadges,setShowBadges]=useState(false)
   const log=useWorkoutLog(account)
   const today=useToday()
+  const progress=useMemo(()=>progressFor(log.results,today),[log.results,today])
   const schedule=scheduleFor(plan,log.results,today,w=>readStored(runKey(w,log.owner)))
   const {preferences:p,start,sessions}=accepted?schedule.week:plan
   const {slots,completed}=schedule
@@ -66,20 +73,26 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
   const open=({workout,draft},auto=false)=>setPage({workout,run:auto?(draft||startRun(workout)):null})
   const viewResult=({workout,record})=>setPage({workout,id:record.id})
   const close=()=>setPage(null)
-  const go=tab=>{close();setTab(tab)}
+  const go=tab=>{close();setShare(null);setTab(tab);setShowBadges(false)}
   const result=page?.id && log.results.find(r=>r.id===page.id)
   useEffect(()=>{
     window.scrollTo(0,0)
     document.querySelector('.frame')?.focus({preventScroll:true})
-  },[page,tab])
-  if(result)return <Result record={result} log={log} close={()=>go('week')} back={tab==='history'?close:null}
+  },[page,tab,showBadges])
+  if(showBadges)return <Badges progress={progress} back={()=>setShowBadges(false)}
+    share={id=>{go('groups');setShare(id)}}/>
+  if(accepted && tab==='groups')return <Groups owner={log.owner} account={openGroupAccount}
+    progress={progress} initial={share} clearShare={()=>setShare(null)}>
+    <Navigation tab={tab} go={go}/>
+  </Groups>
+  if(result)return <Result progress={progress} badges={()=>setShowBadges(true)} record={result} log={log} close={()=>go('week')} back={tab==='history'?close:null}
     again={page.workout?()=>open(page):null}/>
   if(page?.workout)return <Workout workout={page.workout} initialRun={page.run} log={log} back={close}
     showResult={id=>setPage({workout:page.workout,id})}/>
-  if(accepted && tab==='history')return <LogList log={log} back={()=>go('week')} open={id=>setPage({id})}>
+  if(accepted && tab==='history')return <LogList progress={progress} badges={()=>setShowBadges(true)} log={log} back={()=>go('week')} open={id=>setPage({id})}>
     <Navigation tab={tab} go={go}/>
   </LogList>
-  if(accepted && tab==='home')return <Home reminders={<Reminders week={schedule.week} owner={log.owner}/>} today={today} schedule={schedule} open={open}
+  if(accepted && tab==='home')return <Home progress={progress} badges={()=>setShowBadges(true)} reminders={<Reminders week={schedule.week} owner={log.owner}/>} today={today} schedule={schedule} open={open}
     viewResult={viewResult} go={go} account={account} onAccount={onAccount} log={log} error={error}/>
   return <main className="view padded plan">
     <header className="flex items-center justify-between">

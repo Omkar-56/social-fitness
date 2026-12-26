@@ -30,8 +30,8 @@
 .week-strip .complete b {background:var(--color-lime);color:var(--ink)}
 .week-strip [aria-current=date] {color:var(--color-lime)}
 .week-strip [aria-current=date] b {box-shadow:0 0 0 2px var(--color-lime)}
-.app-nav {padding:6px;gap:4px;border:1px solid #3d403a;background:#282a26;border-radius:38px;margin-top:8px}
-.app-nav button {flex:1;justify-content:center;gap:6px;font-size:.85rem;min-height:46px;font-weight:750;border-radius:30px;color:#d3d6cf;white-space:nowrap}
+.app-nav {padding:4px;gap:3px;border:1px solid #3d403a;background:#282a26;border-radius:38px;margin-top:8px}
+.app-nav button {flex:1;flex-direction:column;justify-content:center;gap:3px;font-size:.72rem;min-height:52px;font-weight:750;border-radius:30px;color:#d3d6cf;white-space:nowrap}
 .app-nav [aria-current] {color:var(--color-lime);background:#393e30}
 .app-nav button:hover {color:var(--paper)}
 @media(max-height:815px) {
@@ -47,7 +47,10 @@
   .day-photo::before {top:-12%}
   .week-strip li b {width:27px;height:27px}
   .today-copy .display {font-size:1.96rem}
-  .app-nav button {gap:4px;font-size:.77rem}
+  .app-nav button {gap:2px;font-size:.67rem;min-height:48px}
+  .dashboard header>div:last-child{gap:4px}
+  .dashboard header>div:first-child{font-size:1.18rem;gap:4px}
+  .dashboard header>div:first-child svg{width:26px}
   .week-strip h2 {font-size:.87rem}
   .week-strip button {font-size:.73rem}
   .home-actions .minor {min-height:37px}

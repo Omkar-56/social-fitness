@@ -423,6 +423,124 @@ test('Keep One onboarding in Edge',async t=>{
     assert.deepEqual(requests[2],{optIn:false,token:requests[0].token})
     assert.ok(await page.evaluate(()=>window.unsubscribed))
   })
+  await t.test('groups, earned milestones and private sharing with simulated account endpoints',async ctx=>{
+    const {page,tap,btn,shot}=await newPage(ctx,390,844,true)
+    await tap('Start as a guest')
+    await tap('Continue')
+    await tap('5 min')
+    await tap('Continue')
+    await tap('See my week')
+    await tap('Use this plan')
+    await tap('Streak and badges')
+    await shot('new-badges')
+    await tap('Back')
+    await tap('Groups')
+    await shot('guest-groups')
+    await tap('Sign in')
+    if(await page.getByText(/Accounts are unavailable/).isVisible()){
+      ctx.skip('Supabase is optional in a guest-only build')
+      return
+    }
+    await page.clock.resume()
+    const user={id:crypto.randomUUID(),email:'member@example.invalid',aud:'authenticated',role:'authenticated'}
+    const groups=[],posts=[]
+    const plan=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
+    const dates=['2026-11-11','2026-11-18','2026-11-25','2026-12-02','2026-12-09','2026-12-16']
+    const results=dates.map(day=>({user_id:user.id,id:crypto.randomUUID(),finished_at:day+'T09:00:00Z',
+      scheduled_on:day,performed_on:day,title:'Movement',planned_seconds:300,elapsed_seconds:300,active_seconds:240,
+      exercises:plan.sessions[0].moves.map(move=>({move,seconds:40,sets:1})),effort:null}))
+    await page.route(/\/(auth|rest)\/v1\//,async route=>{
+      const request=route.request(),url=new URL(request.url()),method=request.method()
+      const path=url.pathname.split('/').at(-1)
+      let json={}
+      if(path==='token')json={user,access_token:'fixture-only',refresh_token:'fixture',token_type:'bearer',expires_in:3600}
+      if(path==='user')json=user
+      if(path==='weekly_plans')json=[{plan}]
+      if(path==='workout_results')json=results
+      if(path==='fitness_groups')json=groups
+      if(path==='enter_group'){
+        const body=request.postDataJSON()
+        if(body.code&&body.code!=='ABCDEF123456')return route.fulfill({status:400,json:{message:'Invalid invite code'}})
+        const id=crypto.randomUUID()
+        groups.push({id,name:body.group_name||'Campus crew',invite_code:body.code||'EDCB1234ABCD',
+          group_members:[{user_id:user.id,nickname:body.nickname_input},...(body.code?[{user_id:crypto.randomUUID(),nickname:'Ash'}]:[])]})
+        json=id
+      }
+      if(path==='group_posts'){
+        if(method==='GET')json=posts.filter(p=>'eq.'+p.group_id===url.searchParams.get('group_id'))
+        if(method==='POST'){
+          json={id:crypto.randomUUID(),user_id:user.id,created_at:'2026-12-16T12:00:00Z',...request.postDataJSON()}
+          posts.push(json)
+        }
+        if(method==='DELETE')json=posts.splice(posts.findIndex(p=>'eq.'+p.id===url.searchParams.get('id')),1)[0]
+      }
+      await route.fulfill({status:200,json})
+    })
+    await page.getByLabel('Email').fill(user.email)
+    await page.getByLabel('Password').fill('fixture-only')
+    await page.getByRole('dialog').getByRole('button',{name:'Sign in',exact:true}).tap()
+    await btn('Create a group').waitFor().catch(async error=>{
+      console.log(await page.locator('body').innerText())
+      throw error
+    })
+    await shot('groups')
+    await tap('Create a group')
+    await page.getByLabel('Group name',{exact:true}).fill('Sunday runners')
+    await page.getByLabel('Your name in this group').fill('Sam')
+    await shot('create-group')
+    await tap('Create group')
+    await tap(/Invite friends/)
+    await page.getByText('EDCB1234ABCD').waitFor()
+    await shot('invite')
+    await tap('Close')
+    await tap('Back')
+    await tap('Join a group')
+    await page.getByLabel('Invite code').fill('aaaaaa123456')
+    await page.getByLabel('Your name in this group').fill('Sam')
+    await tap('Join group')
+    await page.getByRole('alert').waitFor()
+    await page.getByLabel('Invite code').fill('abcdef123456')
+    await tap('Join group')
+    await btn(/2 members/).waitFor()
+    await tap('Home')
+    await shot('streak-home')
+    await tap('Streak and badges')
+    await page.getByText('3 of 6 earned').waitFor()
+    await shot('badges')
+    await tap(/In rhythm, 1 month, earned/)
+    await tap('Share with a group')
+    await tap(/Campus crew/)
+    await page.getByRole('textbox').fill('I jogged 5 km today!')
+    await page.locator('input[type=file]').setInputFiles('frontend/public/lace-up.png')
+    await btn('Remove photo').waitFor()
+    await shot('composer')
+    await tap('Preview win')
+    await shot('preview-win')
+    assert.equal(posts.length,0)
+    await tap('Share with group')
+    await page.locator('article').waitFor()
+    assert.equal(posts.length,1)
+    assert.equal(posts[0].badge,'month')
+    assert.ok(posts[0].photo.startsWith('data:image/jpeg;base64,'))
+    assert.ok(posts[0].photo.length<=245760)
+    assert.equal(posts[0].group_id,groups[1].id)
+    await shot('group-feed')
+    await tap('Share a win')
+    await page.getByRole('textbox').fill('My first full push-up!')
+    await tap('Preview win')
+    await tap('Share with group')
+    await page.locator('article').nth(1).waitFor()
+    assert.equal(posts[1].photo,null)
+    assert.equal(posts[1].badge,null)
+    await btn('Delete win').first().tap()
+    await tap('Delete post')
+    await page.getByText('My first full push-up!').waitFor({state:'hidden'})
+    assert.equal(posts.length,1)
+    await tap('Back')
+    await tap(/Sunday runners/)
+    await page.getByText('What went well today?').waitFor()
+    assert.equal(await page.locator('article').count(),0)
+  })
   await t.test('responsive home',async ctx=>{
     const {page,shot}=await newPage(ctx)
     for(const [width,height] of [[375,667],[430,932],[1366,768],[1440,900]]){

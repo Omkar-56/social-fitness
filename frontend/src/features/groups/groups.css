@@ -1,0 +1,51 @@
+.groups .group-name{margin:29px 0 9px;overflow-wrap:anywhere}
+.group-art{position:relative;background:url('/day-types.png') no-repeat .3% 95%/202% auto #bfe93f;height:clamp(125px,22svh,190px);border-radius:20px;margin:23px 0 6px;overflow:hidden}
+.group-art span{display:grid;place-items:center;position:absolute;right:14px;bottom:12px;width:54px;height:54px;background:var(--ink);border:1px solid #444;border-radius:50%;color:var(--color-lime)}
+.private,.group-options,.group-options button,.group-link,.win-card header,.posted-medal,.roster,.add-photo,.invite{display:flex;align-items:center;gap:8px}
+.private{font-size:.8rem;font-weight:700}
+.guest-invite h2,.first-win h3{font-size:1.21rem;letter-spacing:-.04em}
+.guest-invite{margin:17px 0}
+.guest-invite p,.first-win p{font-size:.91rem;margin:7px 0 20px}
+.group-options{margin:18px 0 4px;gap:10px}
+.group-options button{flex:1;justify-content:center;background:var(--color-lime);font-size:.88rem;font-weight:800;color:var(--ink);border-radius:14px;min-height:54px}
+.group-options button+button{background:#282a26;color:var(--paper);border:1px solid #50534b}
+.group-link{text-align:left;gap:13px;border-bottom:1px solid var(--line);padding:15px 0;font-weight:800}
+.group-link i,.win-card i{display:grid;place-items:center;border-radius:50%;width:45px;height:45px;flex-shrink:0;background:#343a28;color:var(--color-lime);font-style:normal}
+.group-link span,.win-card header div{flex:1;overflow-wrap:anywhere}
+.group-link small,.win-card header small,.posted-medal strong{display:block}
+.group-link small{margin-top:2px;font-size:.82rem;font-weight:500}
+.first-win{margin-top:16px;padding:20px 16px 0;background:#222421;border:1px solid #393b36;border-radius:16px}
+.roster{justify-content:flex-start;font-weight:650;font-size:.91rem;margin-bottom:16px}
+.roster span{margin-left:auto;color:var(--color-lime);font-weight:800}
+.invite{margin-top:16px;padding:10px 13px;justify-content:space-between;border-radius:14px;background:#2b3122}
+.invite code{font-size:1.22rem;font-weight:750;letter-spacing:.09em;color:var(--color-lime);user-select:all}
+.member-name{padding-block:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.win-card{margin-top:13px;padding:16px;background:#232522;border-radius:19px;border:1px solid #393b36}
+.win-card header{gap:10px}
+.win-card header small{font-size:.75rem;margin-top:2px}
+.win-card header strong{font-size:.96rem}
+.win-card header button{width:44px;color:var(--color-muted);display:grid;place-items:center;margin-right:-9px}
+.win-card header i{font-weight:800;width:40px;height:40px}
+.posted-medal{margin-top:15px;gap:15px;background:repeating-radial-gradient(ellipse at 120% 10%,transparent 0 8px,#bfed4521 8px 9px,transparent 9px 14px),#181a16;padding:16px;border-radius:15px}
+.posted-medal strong{font-size:1.16rem;font-weight:850;letter-spacing:-.03em}
+.posted-medal small{font-size:.74rem;font-weight:800;color:var(--color-lime);text-transform:uppercase;letter-spacing:.06em}
+.caption{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:13px;color:var(--paper)}
+.compose{display:grid;gap:17px;min-width:0}
+.compose>*{min-width:0}
+.compose .audience{font-size:.91rem;color:var(--color-muted);overflow-wrap:anywhere}
+.audience strong{color:var(--color-lime)}
+.compose textarea{width:100%;display:block;background:#131412;color:var(--paper);border:1px solid #535651;border-radius:12px;padding:13px 16px;font-size:1rem;font-weight:500;margin-top:8px;resize:vertical}
+.compose legend{font-size:.88rem;font-weight:800}
+.add-photo{cursor:pointer;position:relative;border:1px dashed #656961;min-height:55px;justify-content:center;border-radius:14px}
+.add-photo input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.add-photo:focus-within{outline:2px solid var(--color-lime)}
+.win-photo{display:block;max-height:380px;width:100%;border-radius:13px;object-fit:contain;background:#131412}
+.win-card .win-photo,.review .win-photo{margin-top:14px}
+.photo-clear{position:absolute;right:10px;top:10px}
+.review{padding:1px 14px 15px;background:#242623;border-radius:15px}
+.choose-badge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.choose-badge button{border-radius:15px;padding:10px 3px;display:grid;justify-items:center;gap:6px;background:#232521;font-size:.75rem;font-weight:800;border:1px solid #454744}
+.choose-badge [aria-pressed=true]{background:#313923;border-color:var(--color-lime);color:var(--color-lime)}
+.choose-badge .medal{width:50px;height:50px}
+.choose-badge svg{width:23px}
+@media(max-width:355px){.group-options button{gap:5px;font-size:.78rem}.group-art{height:136px}.group-name.display{font-size:2.13rem}.invite code{font-size:1rem}}
