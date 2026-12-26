@@ -70,3 +70,15 @@ test('provider errors are safe to surface and distinguish quota from authenticat
     await assert.rejects(()=>generate({input:'hello'},{key:fixture,request:async()=>new Response('hidden '+fixture,{status})}),{code,message:code})
   }
 })
+test('a transient 503 is retried once while quota errors stop immediately',async()=>{
+  let calls=0
+  const request=async()=>++calls===1?new Response(null,{status:503}):fake({message:'Ready'})
+  assert.equal((await generate({input:'hello',schema:{}},{request,key:fixture})).message,'Ready')
+  assert.equal(calls,2)
+  calls=0
+  await assert.rejects(()=>generate({input:'hello'},{key:fixture,request:async()=>{
+    calls++
+    return new Response(null,{status:429})
+  }}),{code:'quota'})
+  assert.equal(calls,1)
+})

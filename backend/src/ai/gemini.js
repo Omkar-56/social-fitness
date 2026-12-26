@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {parseEnv} from 'node:util'
+import {setTimeout as delay} from 'node:timers/promises'
 
 const envPath=new URL('../../../.env.local',import.meta.url)
 export function config(){
@@ -22,12 +23,21 @@ export async function generate({input,schema,instruction,timeout=15000,signal},o
   const limit=AbortSignal.timeout(timeout)
   let response
   try{
-    response=await request('https://generativelanguage.googleapis.com/v1beta/interactions',{
-      method:'POST',signal:signal?AbortSignal.any([limit,signal]):limit,
+    const deadline=signal?AbortSignal.any([limit,signal]):limit
+    const send=()=>request('https://generativelanguage.googleapis.com/v1beta/interactions',{
+      method:'POST',signal:deadline,
       headers:{'Content-Type':'application/json','x-goog-api-key':key,'Api-Revision':'2026-05-20'},
       body:JSON.stringify({model,input,store:false,system_instruction:instruction,
         response_format:schema?{type:'text',mime_type:'application/json',schema}:undefined})
     })
+    response=await send()
+    // One transient outage retry within the original deadline. Never retry quota or credentials.
+    if(response.status===503){
+      await response.body?.cancel()
+      const after=Number(response.headers.get('retry-after'))
+      await delay(after>0?after*1000:1000,undefined,{signal:deadline})
+      response=await send()
+    }
   }catch{
     throw new GeminiError(limit.aborted?'timeout':'connection')
   }
