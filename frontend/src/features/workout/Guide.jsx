@@ -2,6 +2,16 @@ import {ExternalLink} from 'lucide-react'
 import {moves} from '../../../../shared/week'
 
 const help={
+  wide:['Take a slightly wider stance and let your toes turn out comfortably.', 'Follow the direction of your toes with your knees. Keep the bend shallow.'],
+  wall:['Use a clear wall and a non-slip floor. Step both feet a little forward.', 'Keep both heels down. Only slide as far as you can comfortably return.'],
+  side:['Stand tall with a hand on a stable surface.', 'Face your toes forward. Move your leg without tipping your body sideways.'],
+  balance:['Use a wall or counter for support and clear the floor around you.', 'Start with the toes of the lifted foot touching the floor. Keep your eyes on a fixed point.'],
+  knees:['Leave room for a step on either side.', 'Start with a small knee lift. Keep one foot on the floor at all times.'],
+  jack:['Stand with feet together and arms relaxed.', 'Use a small side step. Keep your arms low if that feels easier.'],
+  line:['Choose a clear, short path beside a steady handhold.', 'If a straight line feels difficult, leave some space between your feet. Pause before turning.'],
+  shrug:['Relax your hands and look straight ahead.', 'Keep your head still and breathe out as your shoulders relax.'],
+  neck:['Sit or stand upright. Relax your shoulders.', 'Use a small, easy range. Do not pull your head with your hands.'],
+  arms:['Leave enough room to stretch out both arms.', 'Reverse direction halfway. Keep your elbows soft and shoulders relaxed.'],
   warm:['Stand comfortably with space to step in either direction.', 'Start with small steps. Let your arms swing, then add slow shoulder circles.'],
   cool:['Give yourself space to take a few easy steps.', 'Make each step a little smaller. Let your arms hang loose as your breathing settles.'],
   steps:['Start with your feet under your hips.', 'Try two slow steps in each direction. Keep both knees soft as your feet meet.'],

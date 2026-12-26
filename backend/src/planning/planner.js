@@ -20,7 +20,15 @@ const circuits = [
   ['Easy mobility','mobility','circle bend turn reach','Gentle stretching and mobility for easier movement after sitting.'],
   ['Stretch & unwind','mobility','reach open bend toe','Ease into flexibility with slow full body stretches.'],
   ['Shoulder reset','mobility','squeeze circle open turn','Gentle mobility for the upper back, shoulders and chest.'],
-  ['Gentle flow','mobility','circle turn reach bend','Use an exercise mat and take your time with mobility exercises and gentle stretches.']
+  ['Gentle flow','mobility','circle turn reach bend','Use an exercise mat and take your time with mobility exercises and gentle stretches.'],
+  ['Steady steps','habit','walk side line shrug','Practise coordination at a comfortable pace beside a wall.'],
+  ['Five-minute reset','habit','steps shrug wide arms','Short standing break with easy steps and wide mini squats.'],
+  ['Supported strength','strength','wall push side raise','Simple supported lower and upper body work beside a wall.'],
+  ['Strong and steady','strength','wide balance push hinge','Practise leg strength and balance near a wall.'],
+  ['Side to side','cardio','steps knees jack march','Low impact side steps and knee lifts with no jumping.'],
+  ['Easy intervals','cardio','jack walk knees heels','Alternate stepping jacks and knee lifts with gentle walking and heel taps.'],
+  ['Desk break','mobility','neck shrug turn open','Ease into gentle upper body movement after sitting.'],
+  ['Reach and roll','mobility','arms reach circle bend','Slow arm circles and comfortable ranges for shoulders and sides.']
 ].map(([title,focus,ids,text])=>({title,focus,ids:ids.split(' '),text}))
 
 const descriptions=circuits.map(c=>c.title+'. '+c.text+' '+c.ids.map(id=>moves[id][0]).join(', '))
@@ -48,7 +56,7 @@ export async function buildPlan(preferences,start,rank=rankCircuits) {
     const light=day===p.days[i-1]+1 && !sessions.at(-1)?.light
     const focus=light ? 'mobility' : p.goal
     const candidates=circuits.map((c,index)=>({...c, score:scores[index]
-       - (used.has(c.title) ? .58 : 0) - (c.title===sessions.at(-1)?.title ? 2 : 0)}))
+       - (used.has(c.title) ? 2 : 0) - (c.title===sessions.at(-1)?.title ? 2 : 0)}))
       .filter(c=>c.focus===focus)
     const best=candidates.sort((a,b)=>b.score-a.score)[0]
     used.add(best.title)

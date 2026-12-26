@@ -38,6 +38,16 @@ export function validPreferences(p) {
 
 // Each tuple describes a one-minute block: move, cue, optional gear.
 export const moves = {
+  wide: ['Wide mini squats', 'Place feet just beyond hip width. Bend your knees a little, then stand tall.'],
+  wall: ['Wall squats', 'Rest your back against a wall. Slide down a little, then press up through both feet.'],
+  side: ['Side leg lifts', 'Hold a steady support. Lift one leg a little to the side and lower. Alternate legs.'],
+  balance: ['Single-leg balance', 'Near a wall, lift one foot just clear of the floor. Switch sides often.'],
+  knees: ['Side knee lifts', 'Step sideways, lift the opposite knee gently, then switch directions.'],
+  jack: ['Step jacks', 'Step one foot out and lift both arms to a comfortable height. Step back in and switch.'],
+  line: ['Heel-to-toe walk', 'Walk beside a wall, placing one heel in front of the other foot’s toes.'],
+  shrug: ['Shoulder shrugs', 'Lift both shoulders gently towards your ears, then slowly relax them.'],
+  neck: ['Neck turns', 'Keep your chin level. Slowly look to one side, return to centre, then change sides.'],
+  arms: ['Arm circles', 'Extend your arms to the sides at a comfortable height and draw small slow circles.'],
   steps: ['Step touch', 'Step to one side and bring your feet together. Switch sides.'],
   march: ['March in place', 'Lift one foot at a time. Let your arms swing naturally.'],
   heels: ['Heel taps', 'Tap one heel out in front, then change feet.'],

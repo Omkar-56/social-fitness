@@ -7,6 +7,22 @@ import {makeWorkout} from '../shared/training.js'
 
 const start='2026-12-30'
 
+test('all 24 circuits can lead a week with their own moves and no early repeats',async()=>{
+  const seen=new Set(),included=new Set()
+  for(const focus of Object.keys(goals)){
+    for(let i=0;i<24;i++){
+      const p={...initial,goal:focus,days:[0,2,4,6]}
+      const plan=await buildPlan(p,start,(_,list)=>list.map((_,index)=>index===i?1:0))
+      const first=plan.sessions[0]
+      seen.add(first.title)
+      first.moves.forEach(id=>included.add(id))
+      assert.equal(new Set(plan.sessions.map(s=>s.title)).size,4)
+    }
+  }
+  assert.equal(seen.size,24)
+  assert.deepEqual([...included].sort(),Object.keys(moves).filter(id=>!moves[id][2]).sort())
+})
+
 test('daily totals include every block, with a shared default for older plans',async()=>{
   const p={...initial,daily:{0:5,4:20}}
   const plan=await buildPlan(p,start,(_,library)=>library.map(()=>0))
