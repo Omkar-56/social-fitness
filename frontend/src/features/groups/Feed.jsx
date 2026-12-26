@@ -2,6 +2,7 @@ import {useState,useEffect,useRef} from 'react'
 import {Check,Copy,Plus,RefreshCw,Trash2,Users} from 'lucide-react'
 import {Back,Button,Sheet} from '../../components/index.jsx'
 import {Composer,Win} from './Composer'
+import {WeeklyGoal} from './WeeklyGoal'
 import {feed,removePost,pageSize,react} from './api'
 
 const reactions=[['cheer','👏','Cheer'],['love','❤️','Love'],['strong','💪','Strong']]
@@ -43,6 +44,7 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
   const [copied,setCopied]=useState('')
   const [deleting,setDeleting]=useState(false)
   const [pending,setPending]=useState(null)
+  const [goalRefresh,setGoalRefresh]=useState(0)
   const revision=useRef(0)
   const members=group.group_members
   const nickname=id=>members.find(m=>m.user_id===id)?.nickname||'Group member'
@@ -68,9 +70,14 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
       setError('')
     }catch{if(index===revision.current)setError('Couldn’t refresh the group. Try again.')}
   }
+  function refreshGroup(checkOnly=false){
+    refresh(checkOnly)
+    refreshMembers()
+    setGoalRefresh(n=>n+1)
+  }
   useEffect(()=>{
     refresh()
-    const update=()=>{if(!document.hidden){refresh(true);refreshMembers()}}
+    const update=()=>{if(!document.hidden)refreshGroup(true)}
     const timer=setInterval(update,30000)
     window.addEventListener('focus',update)
     return ()=>{revision.current++;clearInterval(timer);window.removeEventListener('focus',update)}
@@ -104,12 +111,13 @@ export function Feed({group,owner,progress,initial,back,refreshMembers}){
   }
   return <>
     <header className="flex justify-between items-center"><Back onClick={back}/><strong>Private group</strong>
-      <button className="round" onClick={()=>{refresh();refreshMembers()}} aria-label="Refresh posts"><RefreshCw size={18}/></button>
+      <button className="round" onClick={()=>refreshGroup()} aria-label="Refresh posts"><RefreshCw size={18}/></button>
     </header>
     <h1 className="display group-name">{group.name}<span className="text-lime">.</span></h1>
     <button className="roster" onClick={()=>setView('info')}>
       <Users size={17}/>{members.length} {members.length===1?'member':'members'} <span>Invite friends</span>
     </button>
+    <WeeklyGoal key={group.id} groupId={group.id} refreshKey={goalRefresh}/>
     <Button icon={Plus} onClick={()=>setView('compose')}>Share a win</Button>
     <h2 className="mt-6">Group wins</h2>
     {error&&<p className="error" role="alert">{error}</p>}

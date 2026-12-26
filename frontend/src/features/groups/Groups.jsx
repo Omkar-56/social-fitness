@@ -87,7 +87,7 @@ export function Groups({owner,progress,account,initial,clearShare,children}){
       <h1 className="display group-name">Groups<span className="text-lime">.</span></h1>
       {chosen?<button className="award" onClick={reset}>
         <Medal id={chosen.id}/><span><small>Choose a group to share</small>{chosen.name}</span><small>Cancel</small>
-      </button>:<p>Share a win with the people you choose.</p>}
+      </button>:<p>Work toward a weekly goal together and share wins with your friends.</p>}
       {(!groups?.length&&!error)&&<div className="group-art" aria-hidden="true"><span><UsersRound size={32}/></span></div>}
       {!owner?<div className="guest-invite">
         <h2>Bring your friends along.</h2>

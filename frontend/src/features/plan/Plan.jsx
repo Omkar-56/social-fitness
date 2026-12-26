@@ -96,7 +96,7 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
     <Navigation tab={tab} go={go}/>
   </Groups>
   if(result)return <Result progress={progress} badges={()=>setShowBadges(true)} record={result} log={log} close={()=>go('week')} back={tab==='history'?close:null}
-    again={page.workout?()=>open(page):null}/>
+    openGroups={()=>go('groups')} again={page.workout?()=>open(page):null}/>
   if(page?.workout)return <Workout workout={page.workout} initialRun={page.run} log={log} back={close}
     showResult={id=>setPage({workout:page.workout,id})}/>
   if(accepted && tab==='history')return <LogList progress={progress} badges={()=>setShowBadges(true)} log={log} back={()=>go('week')} open={id=>setPage({id})}>

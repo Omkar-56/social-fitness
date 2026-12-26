@@ -257,7 +257,7 @@ function Status({record,log}){
   </div>
 }
 
-export function Result({record,log,close,back,again,progress,badges}){
+export function Result({record,log,close,back,again,progress,badges,openGroups}){
   const {rounds,total,completed,full}=stats(record)
   return <main className="view padded results">
     <Heading back={back||close} label={back?'Back to history':'Back'}>Workout result</Heading>
@@ -289,6 +289,7 @@ export function Result({record,log,close,back,again,progress,badges}){
     <footer>
       <Status log={log} record={record}/>
       <Button onClick={close} icon={Check}>Back to my week</Button>
+      {full&&log.owner&&<button className="minor w-full" onClick={openGroups}>View group goals</button>}
       {again && <button className="minor w-full" onClick={again}><Repeat2 size={16}/>Repeat workout</button>}
     </footer>
   </main>

@@ -16,6 +16,10 @@ export function enterGroup({nickname,name,code}){
   }))
 }
 
+export function groupGoal(groupId,changes={}){
+  return checked(supabase.rpc('group_goal',{group_key:groupId,...changes}))
+}
+
 export const pageSize=8
 export function feed(groupId,limit,idsOnly=false){
   const columns=idsOnly?'id':'id,user_id,created_at,body,badge,photo'
