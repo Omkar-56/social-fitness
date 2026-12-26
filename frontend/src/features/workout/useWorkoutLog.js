@@ -115,11 +115,16 @@ export function useWorkoutLog(user) {
     let cancelled=false
     async function load(){
       try {
-        const {data,error}=await supabase.from('workout_results').select('*')
-          .eq('user_id',owner).order('finished_at',{ascending:false}).limit(100)
-        if(error)throw error
-        if(cancelled)return
-        const remote=data.filter(validResult)
+        // Include earlier streaks and badges even after a very active year.
+        const remote=[]
+        for(let from=0; ; from+=250){
+          const {data,error}=await supabase.from('workout_results').select('*')
+            .eq('user_id',owner).order('finished_at',{ascending:false}).order('id').range(from,from+249)
+          if(error)throw error
+          if(cancelled)return
+          remote.push(...data.filter(validResult))
+          if(data.length<250)break
+        }
         setRecords(current=>{
           const byId=new Map(remote.map(record=>[record.id,record]))
           for(const record of current)byId.set(record.id,record)
