@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowRight, ArrowLeft, X, Check, Footprints, Dumbbell, Activity, PersonStanding, StretchHorizontal, CircleDashed, Sparkles, LoaderCircle, BicepsFlexed } from 'lucide-react'
-import { goals, equipment, lengths, weekDates, weekTotal, minutesOn } from '../shared/week'
+import { goals, equipment, lengths, weekDates, weekTotal, minutesOn } from '../../../shared/week'
 
 export function Logo(){
   return <div className="flex items-center gap-2 font-extrabold text-[23px] tracking-[-.06em]">

@@ -75,7 +75,7 @@ test('Keep One onboarding in Edge',async t=>{
     await shot('training-small')
     await page.setViewportSize({width:390,height:844})
     const plan=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
-    assert.ok(['minilm','preset'].includes(plan.engine))
+    assert.ok(['gemini','preset'].includes(plan.engine))
     assert.deepEqual(plan.preferences.gear,['weights'])
     assert.equal(plan.preferences.minutes,10)
     await tap('My week')

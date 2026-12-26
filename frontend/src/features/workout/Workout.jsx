@@ -3,12 +3,12 @@ import {
   ArrowLeft, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, Dumbbell, History,
   Pause, Play, Repeat2, SkipForward, Volume2, VolumeX, Wind, X, Zap
 } from 'lucide-react'
-import {format, equipment, moves, localDate} from '../shared/week'
-import {clock, advance, skip, startRun, validRun, summarize, stats} from '../shared/training'
-import {Button, Sheet} from './components'
-import {readStored, writeStored} from './useWorkoutLog'
-import {runKey} from '../shared/schedule'
-import {Guide,videoLibrary} from './Guide'
+import {format, equipment, moves, localDate} from '../../../../shared/week'
+import {clock, advance, skip, startRun, validRun, summarize, stats} from '../../../../shared/training'
+import {Button, Sheet} from '../../components/index.jsx'
+import {readStored, writeStored} from './useWorkoutLog.js'
+import {runKey} from '../../../../shared/schedule'
+import {Guide,videoLibrary} from './Guide.jsx'
 import './workout.css'
 
 const prettyDate=day=>new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { Button, Sheet } from './components'
-import { validPlan } from '../shared/week'
+import { Button, Sheet } from '../../components/index.jsx'
+import { validPlan } from '../../../../shared/week'
 
 const url=import.meta.env.VITE_SUPABASE_URL
 const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY

@@ -1,5 +1,5 @@
-import { embed } from './model.js'
-import { goals, equipment, moves, format, validPreferences, validPlan, minutesOn } from '../shared/week.js'
+import {rankCircuits} from './gemini.js'
+import { moves, format, validPreferences, validPlan, minutesOn } from '../../../shared/week.js'
 
 // The model selects from short, curated circuits. It cannot invent exercises or
 // override a time, recovery or equipment constraint.
@@ -23,44 +23,25 @@ const circuits = [
 ].map(([title,focus,ids,text])=>({title,focus,ids:ids.split(' '),text}))
 
 const descriptions=circuits.map(c=>c.title+'. '+c.text+' '+c.ids.map(id=>moves[id][0]).join(', '))
-let embeddings
-export function warmup() {
-  embeddings ??= embed(descriptions).catch(e=>{embeddings=null;throw e})
-  return embeddings
-}
-
-async function similarity(p) {
-  const equipmentText = p.gear.length ? p.gear.map(id=>equipment[id]).join(', ') : 'bodyweight only'
-  const request = 'I am a beginner. '+goals[p.goal].join('. ')+' I can train '+p.days.length+
-    ' days for '+p.minutes+' minutes, '+equipmentText+'.'
-  const library=await warmup()
-  const [q]=await embed([request])
-  // Normalized embeddings make dot products cosine similarities.
-  return library.map(v=>v.reduce((sum,n,i)=>sum+n*q[i],0))
-}
-
-export async function buildPlan(preferences,start,rank=similarity) {
+export async function buildPlan(preferences,start,rank=rankCircuits) {
   if (!validPreferences(preferences)) throw new TypeError('Invalid selections')
   const p=preferences
-  let engine='minilm'
-  const rankings=new Map()
+  let engine='gemini'
+  let scores
+  try {
+    scores=await rank(p,descriptions)
+    if(!Array.isArray(scores)||scores.length!==circuits.length||
+      !scores.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid scores')
+  } catch {
+    engine='preset'
+    scores=circuits.map(()=>0)
+  }
   const used=new Set()
   const sessions=[]
   const kitMoves={weights:['db','carry'],band:['pull','rotate'],mat:['bridge','cat']}
   let gearIndex=0
   for (const [i,day] of p.days.entries()) {
     const minutes=minutesOn(p,day)
-    if(!rankings.has(minutes)){
-      try {
-        const scores=await rank({...p,minutes},descriptions)
-        if(scores.length!==circuits.length || !scores.every(Number.isFinite))throw Error('Bad ranking')
-        rankings.set(minutes,scores)
-      } catch {
-        engine='preset'
-        rankings.set(minutes,circuits.map(()=>0))
-      }
-    }
-    const scores=rankings.get(minutes)
     // Avoid back-to-back strength circuits. Consecutive days alternate with a lighter day.
     const light=day===p.days[i-1]+1 && !sessions.at(-1)?.light
     const focus=light ? 'mobility' : p.goal

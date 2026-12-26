@@ -6,8 +6,8 @@ dist
 *.log
 playwright-report
 test-results
-supabase/.temp
-supabase/.branches
+backend/supabase/.temp
+backend/supabase/.branches
 /.keepone/
 /AI Product Intern Challenge*.pdf
 /artifacts/

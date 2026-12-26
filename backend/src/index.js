@@ -1,8 +1,8 @@
 import express from 'express'
-import {installReminders} from './reminders.js'
+import {installReminders} from './reminders/scheduler.js'
 import { fileURLToPath } from 'node:url'
-import { buildPlan, warmup } from './planner.js'
-import { validPreferences, localDate, weekDates } from '../shared/week.js'
+import { buildPlan } from './planning/planner.js'
+import { validPreferences, localDate, weekDates } from '../../shared/week.js'
 
 const app=express()
 const port=Number(process.env.PORT || 3000)
@@ -29,7 +29,6 @@ if (process.argv.includes('--dev')) {
   const vite=await createServer({server:{middlewareMode:true},appType:'spa'})
   app.use(vite.middlewares)
 } else {
-  app.use(express.static(fileURLToPath(new URL('../dist/',import.meta.url))))
+  app.use(express.static(fileURLToPath(new URL('../../dist/',import.meta.url))))
 }
 app.listen(port,'127.0.0.1',()=>console.log('Keep One at http://localhost:'+port))
-warmup().then(()=>console.log('MiniLM ready')).catch(e=>console.warn('Model unavailable. Preset mode:',e.message))

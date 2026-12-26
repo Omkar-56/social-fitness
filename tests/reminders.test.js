@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {createScheduler,dueDate,preference} from '../server/reminders.js'
+import {createScheduler,dueDate,preference} from '../backend/src/reminders/scheduler.js'
 
 const endpoint='https://fcm.googleapis.com/fcm/send/test'
 const sample={token:crypto.randomUUID(),optIn:true,days:[1,3],zone:'Asia/Kolkata',time:'07:30',

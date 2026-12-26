@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPlan } from '../server/planner.js'
+import {rankCircuits} from '../backend/src/planning/gemini.js'
+import { buildPlan } from '../backend/src/planning/planner.js'
 import { validPlan,validPreferences,goals,initial,weekDates,localDate,moves,format,why,weekTotal } from '../shared/week.js'
 import {makeWorkout} from '../shared/training.js'
 
@@ -17,11 +18,23 @@ test('daily totals include every block, with a shared default for older plans',a
   for(const daily of [null,[],{1:-10},{0:30},{7:5},{3:'10'}]) assert.equal(validPreferences({...p,daily}),false)
 })
 
-test('the offline model selects a goal-specific circuit with no unavailable equipment',async()=>{
+test('Gemini ranks a whole week in one structured request without account data',async()=>{
   const titles=new Set()
   for(const goal of Object.keys(goals)){
-    const p=await buildPlan({...initial,goal,days:[6]},start)
-    assert.equal(p.engine,'minilm')
+    let calls=0
+    const request=async(url,options)=>{
+      calls++
+      const body=JSON.parse(options.body)
+      assert.equal(body.store,false)
+      assert.equal(options.headers['x-goog-api-key'],'fixture')
+      assert.match(body.input,/minutes/)
+      assert.ok(!body.input.includes(start))
+      const scores=Array(body.response_format.schema.properties.scores.minItems).fill(.25)
+      return Response.json({status:'completed',steps:[{type:'model_output',content:[{type:'text',text:JSON.stringify({scores})}]}]})
+    }
+    const p=await buildPlan({...initial,goal,days:[6]},start,(p,lib)=>rankCircuits(p,lib,{key:'fixture',request}))
+    assert.equal(calls,1)
+    assert.equal(p.engine,'gemini')
     assert.deepEqual(p.sessions.map(s=>s.day),[6])
     assert.equal(validPlan(p),true)
     titles.add(p.sessions[0].title)
@@ -52,6 +65,14 @@ test('all 127 non-empty schedules, all session lengths and all gear subsets resp
         }
       }
     }
+  }
+})
+
+test('invalid model output falls back to a checked week',async()=>{
+  for(const score of [NaN,2,'1',null]){
+    const plan=await buildPlan(initial,start,(_,library)=>library.map(()=>score))
+    assert.equal(plan.engine,'preset')
+    assert.ok(validPlan(plan))
   }
 })
 

@@ -1,5 +1,5 @@
 import {ExternalLink} from 'lucide-react'
-import {moves} from '../shared/week'
+import {moves} from '../../../../shared/week'
 
 const help={
   warm:['Stand comfortably with space to step in either direction.', 'Start with small steps. Let your arms swing, then add slow shoulder circles.'],

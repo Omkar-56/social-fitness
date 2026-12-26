@@ -93,7 +93,7 @@ export function createScheduler(directory,send=sendNotification){
 }
 
 export function installReminders(app){
-  const scheduler=createScheduler(fileURLToPath(new URL('../.keepone/',import.meta.url)))
+  const scheduler=createScheduler(fileURLToPath(new URL('../../../.keepone/',import.meta.url)))
   app.get('/api/reminders/key',(_req,res)=>res.set('Cache-Control','no-store').json({key:scheduler.publicKey}))
   app.post('/api/reminders',(req,res)=>{
     if(!req.is('application/json') || req.get('Sec-Fetch-Site')==='cross-site')return res.sendStatus(403)

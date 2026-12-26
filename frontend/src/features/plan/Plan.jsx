@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, SlidersHorizontal, Check, ChevronRight, Clock3, Sparkles, UserRound, ArrowUpRight, CircleCheck } from 'lucide-react'
-import { weekDates, moves, format, why, equipment, weekTotal, minutesOn } from '../shared/week'
-import { Sheet, Questions, Button, Back } from './components'
-import { Workout, Result, LogList } from './Workout'
-import { startRun } from '../shared/training'
-import { scheduleFor, runKey } from '../shared/schedule'
-import { useWorkoutLog, readStored } from './useWorkoutLog'
-import { Home, Navigation, useToday } from './Home'
-import { Reminders } from './Reminders'
+import { weekDates, moves, format, why, equipment, weekTotal, minutesOn } from '../../../../shared/week'
+import { Sheet, Questions, Button, Back } from '../../components/index.jsx'
+import { Workout, Result, LogList } from '../workout/Workout.jsx'
+import { startRun } from '../../../../shared/training'
+import { scheduleFor, runKey } from '../../../../shared/schedule'
+import { useWorkoutLog, readStored } from '../workout/useWorkoutLog.js'
+import { Home, Navigation, useToday } from '../home/Home.jsx'
+import { Reminders } from '../home/Reminders.jsx'
 
 export function Editor({value,start,onBuild,onClose,error,busy}){
   const [p,set]=useState(value)
@@ -97,9 +97,9 @@ export function Plan({plan,accepted,revised,account,onBack,onSave,onAdjust,onRev
       {accepted && Object.values(log.status).includes('pending') && <button className="minor text-lime" onClick={log.retry}>Workout sync pending · Retry</button>}
     </div>
     {!accepted && <section className="why">
-      <h2 className="flex items-center gap-2">{plan.engine==='minilm' && <Sparkles size={17}/>}Why this fits</h2>
+      <h2 className="flex items-center gap-2">{plan.engine==='gemini' && <Sparkles size={17}/>}Why this fits{plan.engine==='gemini'?' · Gemini':''}</h2>
       <p>{why(plan)} Your schedule repeats weekly. Adjust it anytime.</p>
-      {plan.engine!=='minilm' && <p className="mt-1">AI is offline. We used a starter routine for your choices.</p>}
+      {plan.engine==='preset' && <p className="mt-1">Gemini is unavailable. We used a starter routine for your choices.</p>}
     </section>}
     <ol className="schedule" aria-label="Your seven days">
       {days.map((d,i)=>{

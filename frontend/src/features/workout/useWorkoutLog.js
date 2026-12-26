@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
-import {supabase} from './account'
-import {validResult} from '../shared/training'
+import {supabase} from '../account/Account.jsx'
+import {validResult} from '../../../../shared/training'
 
 export function readStored(key) {
   try {return JSON.parse(localStorage.getItem(key))} catch {return null}

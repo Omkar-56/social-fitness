@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Dumbbell, History, House, Play, UserRound} from 'lucide-react'
-import {equipment, localDate, moves, weekDates} from '../shared/week'
-import {Logo, Button} from './components'
+import {equipment, localDate, moves, weekDates} from '../../../../shared/week'
+import {Logo, Button} from '../../components/index.jsx'
 import './home.css'
 
 export function useToday(){

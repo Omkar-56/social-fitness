@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react'
 import {Bell,BellRing,Check} from 'lucide-react'
-import {weekDates} from '../shared/week'
-import {Button,Sheet} from './components'
-import {readStored,writeStored} from './useWorkoutLog'
+import {weekDates} from '../../../../shared/week'
+import {Button,Sheet} from '../../components/index.jsx'
+import {readStored,writeStored} from '../workout/useWorkoutLog.js'
 
 const key='keepone.reminders.v1'
 const supported=window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
