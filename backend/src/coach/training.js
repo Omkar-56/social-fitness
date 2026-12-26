@@ -76,7 +76,7 @@ export async function attachTraining(reply,answer,message,p,training){
     if(timeWords.test(reply.message)||/\d/.test(reply.message)){
       const gear=card.moves.map(id=>equipment[moves[id][2]]).filter(Boolean)
       const focus=validPreferences(p)?'Your goal is “'+goals[p.goal][0]+'”. ':''
-      reply.message=focus+(gear.length?'For this session, use '+gear.join(' and ').toLowerCase()+'.':'This session needs no equipment.')+' Keep the pace comfortable.'
+      reply.message=focus+(gear.length?'Use your '+gear.join(' and ').toLowerCase()+'.':'This session needs no equipment.')+' Keep the pace comfortable.'
     }
   }
   if(known(answer.demo))reply.demo=answer.demo

@@ -21,7 +21,7 @@ const issues={
   unavailable:'Couldn’t reach the coach. Check your connection and try again.'
 }
 const suggestions=[
-  [Dumbbell,'Plan my workout','How can I get started with my training plan this week?'],
+  [Dumbbell,'Plan my workout','Show me my next workout with a warm-up and cool-down that fit my time.'],
   [Salad,'Suggest a meal','What is a simple protein-rich meal after training?'],
   [HeartPulse,'Something hurts','I feel pain during exercise. What should I do?']
 ]
@@ -80,7 +80,11 @@ function Exchange({item,retry,latest}){
           {item.estimate&&<Meal data={item.estimate}/>}
           <p>{item.message}</p>
           {item.workout&&<Routine data={item.workout}/>}
-          {item.demo&&<Demo id={item.demo}/>}
+          {item.demo&&<div className="coach-demo">
+            <b>{moves[item.demo][0]}</b>
+            <p>{moves[item.demo][1]}</p>
+            <Demo id={item.demo}/>
+          </div>}
           {item.link&&<a href={item.link} target="_blank" rel="noreferrer">Read NHS guidance <ArrowUpRight size={15}/></a>}
         </>}
     </div>
