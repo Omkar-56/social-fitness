@@ -1,3 +1,4 @@
+import {GeminiError} from '../ai/gemini.js'
 import {rankCircuits} from './gemini.js'
 import { moves, format, validPreferences, validPlan, minutesOn } from '../../../shared/week.js'
 
@@ -27,12 +28,13 @@ export async function buildPlan(preferences,start,rank=rankCircuits) {
   if (!validPreferences(preferences)) throw new TypeError('Invalid selections')
   const p=preferences
   let engine='gemini'
-  let scores
+  let scores,fallback
   try {
     scores=await rank(p,descriptions)
     if(!Array.isArray(scores)||scores.length!==circuits.length||
       !scores.every(n=>Number.isFinite(n)&&n>=0&&n<=1))throw Error('Invalid scores')
-  } catch {
+  } catch (error) {
+    fallback=error instanceof GeminiError?error.code:'invalid_ranking'
     engine='preset'
     scores=circuits.map(()=>0)
   }
@@ -60,7 +62,7 @@ export async function buildPlan(preferences,start,rank=rankCircuits) {
     }
     sessions.push({day,title:best.title,moves:ids,light})
   }
-  const result={preferences,start,sessions,engine}
+  const result={preferences,start,sessions,engine,...(fallback?{fallback}:{})}
   if(!validPlan(result)) throw new TypeError('Plan failed validation')
   return result
 }
