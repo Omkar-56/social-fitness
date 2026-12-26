@@ -9,6 +9,12 @@ const answer={message:'A rough estimate for this plate. How much oil was used?',
 // Synthetic JPEG framing is enough for the mock transport. No personal photos.
 const photo='data:image/jpeg;base64,'+Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(124),Buffer.from([255,217])]).toString('base64')
 const fixture='test-credential'
+test('small servings keep tenths of a gram and one source of nutrient totals',()=>{
+  const reply=cleanReply({message:'This has 1 g protein. How large was it?',
+    estimate:{...answer.estimate,portions:'Half a banana',kcalLow:47.5,kcalHigh:55,proteinLow:.53,proteinHigh:.68}})
+  assert.deepEqual(reply.estimate,{portions:'Half a banana',kcalLow:47,kcalHigh:55,proteinLow:.5,proteinHigh:.7})
+  assert.equal(reply.message,'How large was it?')
+})
 function fake(output=answer){
   return Response.json({status:'completed',steps:[{type:'model_output',content:[{type:'text',text:JSON.stringify(output)}]}]})
 }

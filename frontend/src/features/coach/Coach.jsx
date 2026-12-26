@@ -35,11 +35,12 @@ function previous(messages){
   }
   return history.slice(-6)
 }
+const range=(lo,hi)=>lo===hi?lo:lo+'–'+hi
 function Meal({data}){
   return <div className="meal">
     <small>Estimated total</small>
     <div><span><b>{data.kcalLow}–{data.kcalHigh}</b> kcal</span>
-      <span><b>{data.proteinLow}–{data.proteinHigh}</b> g protein</span></div>
+      <span><b>{range(data.proteinLow,data.proteinHigh)}</b> g protein</span></div>
     <p>{data.portions}</p>
     <small>Portions, oil and ingredients can change these estimates.</small>
   </div>
