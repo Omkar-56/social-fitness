@@ -21,6 +21,23 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000/). Guest mode works without credentials. For Gemini and account features, follow the setup below. For a production build, stop the dev server and run `npm run build` followed by `npm start`.
 
+## Connect Gemini and check personalization
+
+1. Get a key for a free-tier project in [Google AI Studio](https://aistudio.google.com/apikey). On Windows run `npm run gemini:setup` from the project root and enter it in the local masked window. The tool saves to the ignored `.env.local` file. It leaves Supabase settings intact. On other systems add `GEMINI_API_KEY` to that file directly. Never put a key in the frontend or in chat.
+2. The Windows setup runs the live comparison after **Save and test**. To run it separately, use `npm run test:gemini`. This sends up to three fictional profiles to Google using the configured project's quota. It never submits a real account or photo.
+3. Compare strength with cardio using identical schedules. A third profile requests weights, consecutive days and totals of 5, 10 and 20 minutes. The check requires valid Gemini scores and different rankings for the two goals. It also verifies duration, recovery and gear. The `differentFromPreset` field identifies when the final routine differs from a no-AI baseline. A model can agree with the baseline.
+4. Open **My week → Adjust plan → Preview changes** to generate a new plan. Existing saved plans do not change when the key is added. **Why this fits · Gemini** means the ranking was used. A labelled starter routine means the rules ran without it.
+
+Gemini ranks eligible routines. The app controls the exercises, day selection, duration and gear boundaries. A different plan alone does not prove that a live model responded. If the test reports a rejected key, check project access. For a quota error, wait before trying again.
+
+## Ask Astra
+
+Open [Coach](docs/coach.png) in the navigation after saving a week. Ask about exercise or meals. **Check a meal photo** accepts JPEG, PNG and WebP files up to 12 MB. Preview the resized image before sending it. Include serving sizes and cooking details if you know them. The estimated calories and protein are ranges with assumptions. Use a food label and actual serving weight for greater precision.
+
+Coach can send the current question and attached meal image to Gemini. **Use plan & context** adds goal, equipment, daily budgets and up to three prior text exchanges. Prior photos are never resent automatically. Clear the chat or reload to remove the conversation from Keep One. No chat data is written to group posts, local storage or the account database. Google's [Gemini terms](https://ai.google.dev/gemini-api/terms) describe free-tier data use. Avoid identifiable photos and sensitive details.
+
+Common pain and emergency phrases trigger [local guidance](docs/safety.png) based on [NHS injury guidance](https://www.nhs.uk/conditions/sprains-and-strains/) and [chest pain guidance](https://www.nhs.uk/symptoms/chest-pain/). Phrase detection is limited. The coach cannot diagnose symptoms or provide individualized medical care. Without a key, the app still offers basic plan and meal tips and labels them as local. Photo analysis and open-ended conversation require Gemini.
+
 ## Try a week
 
 1. Choose **Start as a guest**, pick a goal and select workout days. Set a daily total of 5, 10, 15 or 20 minutes. **Set time by day** lets each day differ. Warm-up, rests and cool-down are included.
@@ -49,7 +66,7 @@ Web Push needs a supported browser on localhost or HTTPS, a running Node server 
 ## How it works
 
 - **React and Tailwind** provide a phone-sized interface. The workout player uses elapsed time and pauses when hidden. Active time excludes rests. The app tracks timer intervals and assumes the user follows the exercise.
-- **Node and Express** request [structured output from Gemini](https://ai.google.dev/gemini-api/docs/structured-output). To enable it, put `GEMINI_API_KEY` in the root `.env.local` file and restart Node. Use a [Google AI Studio key](https://aistudio.google.com/apikey). The model defaults to `gemini-3.5-flash-lite` and can be set through `GEMINI_MODEL`. Keep both server-side. Only the goal, gear, daily time budgets and preset catalog go to Gemini. The [planner](backend/src/planning/planner.js) validates the ranking and enforces availability, duration and equipment. A missing key, timeout or invalid response gives a labelled preset plan.
+- **Node and Express** request [structured output from Gemini](https://ai.google.dev/gemini-api/docs/structured-output). To enable it, put `GEMINI_API_KEY` in the root `.env.local` file. Node reads local changes on each request. An exported environment variable takes priority. Use a [Google AI Studio key](https://aistudio.google.com/apikey). The model defaults to `gemini-3.5-flash-lite` and can be set through `GEMINI_MODEL`. Keep both server-side. For planning, only the goal, gear, day offsets, daily time budgets and preset catalog go to Gemini. The [planner](backend/src/planning/planner.js) validates the ranking and enforces availability, duration and equipment. A missing key, timeout or invalid response gives a labelled preset plan.
 - **Supabase Auth and PostgreSQL** are optional. On a new project apply [the account schema](backend/supabase/schema.sql) followed by [groups](backend/supabase/groups.sql). Existing installations with plans and results need only the second script. Use `.env.example` as a template for `.env.local`, supply the project URL and browser publishable key, and restart or rebuild. Configure email delivery and redirects before inviting testers. Row-level security scopes results to their owner.
 - **Guest data** stays in this browser and is lost if site data is cleared. After signing in, choose **History → Move to my account** to transfer results. Account writes retry after reconnecting. History pages through the account’s results to preserve older badges.
 
@@ -57,10 +74,10 @@ Web Push needs a supported browser on localhost or HTTPS, a running Node server 
 
 | Path | Responsibility |
 | --- | --- |
-| [frontend/src/features](frontend/src/features) | Account, plan, home, workout, progress and group screens |
+| [frontend/src/features](frontend/src/features) | Account, plan, home, workout, coach, progress and group screens |
 | [frontend/src/components](frontend/src/components) and [lib](frontend/src/lib) | Shared controls, Supabase client and local storage helpers |
 | [frontend/public](frontend/public) | Images, icon and push service worker |
-| [backend/src](backend/src) | Express entry point, Gemini planning and reminder scheduler |
+| [backend/src](backend/src) | Express entry point, Gemini client, coach, planning and reminder scheduler |
 | [backend/supabase](backend/supabase) | PostgreSQL schemas, membership rules and transaction checks |
 | [shared](shared) | Calendar, streaks, workout rules and plan validation shared across the app |
 | [tests](tests) | Node unit tests and Playwright journeys |
@@ -69,4 +86,4 @@ One root dependency lockfile and npm scripts serve both parts. Only the client b
 
 ## Check the build
 
-Run `npm test`. The Gemini transport is simulated. With the app running, use `npm run test:browser` for Playwright in Edge, or set `BROWSER_CHANNEL=chrome`. Browser tests simulate account, group and push-provider responses. The account-only cases skip when Supabase is unconfigured. [Database checks](backend/supabase/check-groups.sql) use temporary identities in a transaction that rolls back. The app uses Anton and Manrope from Fontsource and original AI-generated workout artwork.
+Run `npm test`. The Gemini transport is simulated in unit tests. For browser tests, use a local server without a Gemini key to avoid consuming quota while creating test plans. With the app running, use `npm run test:browser` for Playwright in Edge, or set `BROWSER_CHANNEL=chrome`. Browser tests simulate account, group and push-provider responses. The account-only cases skip when Supabase is unconfigured. [Database checks](backend/supabase/check-groups.sql) use temporary identities in a transaction that rolls back. The app uses Anton and Manrope from Fontsource and original AI-generated workout artwork.

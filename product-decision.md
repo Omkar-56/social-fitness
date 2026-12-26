@@ -26,6 +26,8 @@ The seven-day schedule repeats from its start date. A session with all sets comp
 
 **My Wins in private groups.** Each signed-in user can create or join a group. Members can share a synced badge, text, a resized progress photo or all three. The preview names the audience. The user must explicitly publish. Only members see posts. Anyone with the code can join and read older posts. The author can remove a post without losing its badge. The original two-person exchange remains a design experiment.
 
+**Ask Astra.** The coach helps beginners ask about exercises and everyday meals. The person can attach a food photo and clarify portion sizes. Ranges and assumptions help communicate uncertainty. The app handles common symptom phrases with local general guidance and directs users to professional care. It does not create an injury rehabilitation plan.
+
 **AI selection.** A server-side Gemini call ranks preset routines using the goal, equipment and daily budgets. The fallback keeps onboarding available when AI is offline. Account details, friend posts and photos stay outside the request. See the [research](fitness-product-research.md) and [concept comparison](concept-comparison.md) for the earlier direction.
 
 ---

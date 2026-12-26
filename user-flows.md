@@ -30,6 +30,14 @@ A skipped day leaves the next workout in place. The progress strip opens **My we
 - An earned badge → **Share with a group** → choose a group. Alternatively open a group → **Share a win**. Write a message, attach a photo or select an earned badge. The [preview](docs/preview-win.png) names the group. Edit or confirm. Closing leaves the win unpublished.
 - In the [feed](docs/group-feed.png), tap the bin on your own post and confirm to remove the post and its photo. Workout records stay intact.
 
+## Coach
+
+**Coach → Ask Astra** opens an empty conversation. Choose a suggested question, edit it and send, or type a custom one. The information button explains setup and data use. **Use plan & context** controls whether the next question includes preferences and recent exchanges.
+
+**Check a meal photo → choose an image → review → send.** A photo can be removed before sending. If the model can interpret the food, review calorie and protein ranges and provide a portion correction in a follow-up. The original photo stays on the device. Only the compressed preview goes to the server. Clear chat removes the local conversation.
+
+Pain questions can show local general safety information. Open-ended or photo questions that require Gemini show an actionable error when disconnected.
+
 ## Notifications and accounts
 
 - [Home bell](docs/reminders.png) → select workout days and local time → **Turn on reminders** → browser permission. Closing the sheet or declining permission leaves reminders off. Remove days or turn everything off in the same place.

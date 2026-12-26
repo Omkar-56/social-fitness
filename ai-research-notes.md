@@ -23,7 +23,13 @@ The [Gemini adapter](backend/src/planning/gemini.js) requests structured scores 
 
 Automated checks exercise planning constraints, timer behaviour, week rollover, early and partial results, notification consent, local time and duplicate prevention. Playwright exercised phone and desktop layouts. Browser tests simulated account, group and push-provider responses. A separate rolled-back transaction with three identities on the Keep One database verified membership, badge eligibility, post visibility and author-only deletion. No real reminder was sent. These checks cannot establish student preferences, retention or real-device delivery.
 
-The running app uses AI only to rank eligible exercise routines. User choices are processed by the app’s Node server. When configured, the Node server sends only the goal, equipment, time budgets and circuit descriptions to Google. It never sends posts, images, email or workout history.
+## Coach and personalization checks
+
+The owner asked for a live comparison and a conversational assistant for training and meals. The [comparison script](scripts/check-gemini.js) checks strength and cardio for the same schedule, then tests weights and varying budgets. It fails when plans come from presets, even when those plans differ. The first run without a key demonstrated that distinction. The local Gemini adapter sends planning inputs and catalog descriptions to Google when configured.
+
+The coach supports follow-up questions and a single meal photo per message. The app labels local tips separately and presents estimated nutrient ranges with assumptions. The browser test uses a fixture for the image response, so it verifies rendering and conversation state without establishing nutritional accuracy. Recognized pain and emergency phrases receive fixed general guidance. Standard health questions can be phrased in many ways, and a keyword check cannot catch them all.
+
+Messages and optional food photos are sent only when the person presses Send. Chat history is temporary in the current app session. The user can exclude plan preferences and recent conversation from the next request, or clear the conversation.
 
 ---
 
