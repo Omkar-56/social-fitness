@@ -1,6 +1,6 @@
 # Keep One
 
-A beginner workout planner that fits the time you have each day. Try it as a guest, follow a timer and build a streak at your own pace. Sign in to share badges and personal wins with friends.
+A beginner workout planner that fits the time you have each day. Try it as a guest, follow a timer and build a streak at your own pace. Sign in to work toward a shared weekly goal with friends and share personal wins.
 
 [Product note (PDF)](docs/product-note.pdf) · [Product decisions](product-decision.md) · [User flows](user-flows.md) · [Growth plan](growth-strategy.md) · [AI use](ai-research-notes.md)
 
@@ -60,6 +60,15 @@ Tap the flame on **Home** or **History** to view your streak and collection. A c
 4. Tap **Cheer**, **Love** or **Strong** under any win. Pick another to switch, or tap the selected reaction to remove it. Current members can see reactions. Counts refresh on focus, manual refresh and every 30 seconds while the feed is visible. Deleting the win removes its reactions.
 5. Guest badges work locally. To share them, import the matching results from **History** after signing in. The database checks badges against that account’s synced workout log.
 
+## Reach a weekly goal together
+
+1. Open **Groups → your group**. The [weekly goal](docs/goal-start.png) starts at three workouts per member, so five friends start at 15. The creator can tap **Edit goal** and choose a group total from 1 to 999. The first contribution locks the target for that week. [Later edits](docs/goal-settings.png) apply from the following Monday. The target repeats until changed.
+2. Tap **Count my workouts** in each group you want to help. Complete every set in a scheduled workout. Once your result syncs, a five-minute session adds one, just like a twenty-minute session. An unfinished session, repeat of the same scheduled date or effort edit adds no extra credit. Joining does not backfill earlier workouts.
+3. Use **View group goals** on a completed result or return to the group to see [shared progress](docs/weekly-goal.png). Each member sees the team total and their own contribution. No post is created. To pause, open **Weekly goal** and switch off **Count my workouts**. Earlier contributions stay.
+4. Hit the target for a [team trophy](docs/goal-won.png). Every group starts a fresh week on Monday at midnight in India. The finish time determines which week gets the credit. Stay opted in through sync for offline finishes to count. Goal details keep the number of weeks won and the latest winning week. Missing the target has no effect on personal streaks or badges.
+
+**Quick demo.** Before the first workout, set the target to two. Have two signed-in friends opt in, complete one session each and refresh the group. Both should see the trophy and one personal contribution each. The feed refreshes on focus, on request and every 30 seconds while visible.
+
 ## Optional reminders
 
 Open the Home bell, choose workout days and local time, then **Turn on reminders** and grant browser permission. Use the same bell to change or disable them. New workout days require a fresh selection. Each browser opts in separately.
@@ -70,7 +79,8 @@ Web Push needs a supported browser on localhost or HTTPS, a running Node server 
 
 - **React and Tailwind** provide a phone-sized interface. The workout player uses elapsed time and pauses when hidden. Active time excludes rests. The app tracks timer intervals and assumes the user follows the exercise.
 - **Node and Express** request [structured output from Gemini](https://ai.google.dev/gemini-api/docs/structured-output). To enable it, put `GEMINI_API_KEY` in the root `.env.local` file. Node reads local changes on each request. An exported environment variable takes priority. Use a [Google AI Studio key](https://aistudio.google.com/apikey). The model defaults to `gemini-3.5-flash-lite` and can be set through `GEMINI_MODEL`. Keep both server-side. For planning, only the goal, gear, day offsets, daily time budgets and preset catalog go to Gemini. The [planner](backend/src/planning/planner.js) validates the ranking and enforces availability, duration and equipment. A missing key, timeout or invalid response gives a labelled preset plan.
-- **Supabase Auth and PostgreSQL** are optional. On a new project apply [the account schema](backend/supabase/schema.sql) followed by [groups](backend/supabase/groups.sql) and [reactions](backend/supabase/reactions.sql), in that order. Installations already running Groups need only the reactions script, applied once. The Keep One project has this change. Use `.env.example` as a template for `.env.local`, supply the project URL and browser publishable key, and restart or rebuild. Configure email delivery and redirects before inviting testers. Row-level security scopes results to their owner.
+- **Supabase Auth and PostgreSQL** are optional. On a new project apply [the account schema](backend/supabase/schema.sql), [groups](backend/supabase/groups.sql), [reactions](backend/supabase/reactions.sql) and [weekly goals](backend/supabase/weekly-goals.sql) in that order. Apply each once. Projects with groups and reactions need only the last script. The Keep One database already has all four. Use `.env.example` as a template for `.env.local`, supply the project URL and browser publishable key, and restart or rebuild. Configure email delivery and redirects before inviting testers. Row-level security scopes results to their owner.
+- **Goal accounting** runs in PostgreSQL when a result syncs. The client reads totals and updates preferences through `group_goal`. The three private goal tables deny direct client access. A member can see their own contribution and the group total. In a two-person group this still lets each person infer the other's count. As with streaks, credit depends on recorded timer data and cannot confirm physical activity.
 - **Guest data** stays in this browser and is lost if site data is cleared. After signing in, choose **History → Move to my account** to transfer results. Account writes retry after reconnecting. History pages through the account’s results to preserve older badges.
 
 ## Project layout
@@ -89,4 +99,8 @@ One root dependency lockfile and npm scripts serve both parts. Only the client b
 
 ## Check the build
 
-Run `npm test`. The Gemini transport is simulated in unit tests. The browser suite uses preset fixtures for plan generation and simulated responses for open-ended Coach questions, so it can run with a configured key. See the [live regression notes](docs/gemini-checks.md) for the separate Gemini checks. With the app running, use `npm run test:browser` for Playwright in Edge, or set `BROWSER_CHANNEL=chrome`. Browser tests simulate account, group and push-provider responses. The account-only cases skip when Supabase is unconfigured. [Database checks](backend/supabase/check-groups.sql) use temporary identities in a transaction that rolls back. The app uses Anton and Manrope from Fontsource and original AI-generated workout artwork.
+Run `npm test`. The Gemini transport is simulated in unit tests. The browser suite uses preset fixtures for plan generation and simulated responses for open-ended Coach questions, so it can run with a configured key. See the [live regression notes](docs/gemini-checks.md) for the separate Gemini checks. With the app running, use `npm run test:browser` for Playwright in Edge, or set `BROWSER_CHANNEL=chrome`. Browser tests simulate account, group and push-provider responses. The account-only cases skip when Supabase is unconfigured.
+
+Run [group checks](backend/supabase/check-groups.sql) and [weekly goal checks](backend/supabase/check-weekly-goals.sql) separately in the Supabase SQL editor after applying the schemas. Each uses temporary identities in a transaction that rolls back. The goal check covers opt-in, access, duplicate results, target locking, awards and the Monday boundary.
+
+The app uses Anton and Manrope from Fontsource and original AI-generated workout artwork.

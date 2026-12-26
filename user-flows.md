@@ -25,11 +25,19 @@ A skipped day leaves the next workout in place. The progress strip opens **My we
 ## Streaks and private wins
 
 - Home or History → flame → [My badges](docs/badges.png). Tap a locked badge for its requirement. Finish all sets to extend a streak. Milestones appear on the result screen.
-- [Groups](docs/groups.png) → create → add a group name and nickname → **Invite friends** → copy the 12-character code. Send it privately.
+- [Groups](docs/groups.png) → create → add a group name and nickname → [Invite friends](docs/invite.png) → copy the 12-character code. Send it privately.
 - Groups → join → enter a code and nickname. An invalid code keeps the form editable. Joining gives access to earlier posts.
 - An earned badge → **Share with a group** → choose a group. Alternatively open a group → **Share a win**. Write a message, attach a photo or select an earned badge. The [preview](docs/preview-win.png) names the group. Edit or confirm. Closing leaves the win unpublished.
 - In the [feed](docs/group-feed.png), choose **Cheer**, **Love** or **Strong**. The selected button highlights and the count changes. Pick another to switch, or tap it again to undo. If saving fails, check the refreshed count before retrying.
 - Tap the bin on your own post and confirm to remove the post, photo and reactions. Workout records stay intact.
+
+## Group weekly goal
+
+1. Sign in → **Groups** → choose a group → [Weekly goal](docs/goal-start.png). View the team total before deciding whether to contribute. Tap **Count my workouts** once for this group. Other groups keep their own settings.
+2. The creator can choose **Edit goal** → enter a group total or use the plus and minus buttons → **Save target**. Once anyone contributes, the [editor](docs/goal-settings.png) applies changes to the following Monday. A failed save keeps the input available to retry.
+3. Finish every exercise set → let the result sync → **View group goals** → open the group. Check the [progress bar](docs/weekly-goal.png) and **You added** count. Refresh to pick up a friend’s new result. If the goal fails to load, use **Retry goal**. The group feed remains available.
+4. Open **Weekly goal** → switch off **Count my workouts** to pause. Existing contributions stay. A repeat, effort edit or partial workout cannot add extra credit. No automatic post appears.
+5. When the group reaches its target, the card shows [Goal reached!](docs/goal-won.png). On Monday at midnight in India the bar starts fresh. Reopen **Weekly goal** to see the number of wins and the latest winning week.
 
 ## Coach
 
